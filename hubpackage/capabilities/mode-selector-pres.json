@@ -1,0 +1,106 @@
+{
+  "detailView": [
+    {
+      "label": "Mode",
+      "displayType": "list",
+      "list": {
+        "command": {
+          "name": "setMode",
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "continuous", "value": "Continuous" },
+            { "key": "cool", "value": "Cool" },
+            { "key": "heat", "value": "Heat" },
+            { "key": "dry", "value": "Dry" },
+            { "key": "fan_only", "value": "Fan Only" },
+            { "key": "eco", "value": "Eco" },
+            { "key": "sleep", "value": "Sleep" },
+            { "key": "turbo", "value": "Turbo" },
+            { "key": "disarm", "value": "Disarm" },
+            { "key": "arm_stay", "value": "Armed Stay" },
+            { "key": "arm_away", "value": "Armed Away" },
+            { "key": "exit_delay", "value": "Exit Delay" },
+            { "key": "off", "value": "Off" }
+          ]
+        },
+        "state": {
+          "value": "mode.value",
+          "valueType": "string",
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "continuous", "value": "Continuous" },
+            { "key": "cool", "value": "Cool" },
+            { "key": "heat", "value": "Heat" },
+            { "key": "dry", "value": "Dry" },
+            { "key": "fan_only", "value": "Fan Only" },
+            { "key": "eco", "value": "Eco" },
+            { "key": "sleep", "value": "Sleep" },
+            { "key": "turbo", "value": "Turbo" },
+            { "key": "disarm", "value": "Disarm" },
+            { "key": "arm_stay", "value": "Armed Stay" },
+            { "key": "arm_away", "value": "Armed Away" },
+            { "key": "exit_delay", "value": "Exit Delay" },
+            { "key": "off", "value": "Off" }
+          ]
+        }
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Mode",
+        "displayType": "list",
+        "list": {
+          "value": "mode.value",
+          "valueType": "string",
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "continuous", "value": "Continuous" },
+            { "key": "cool", "value": "Cool" },
+            { "key": "heat", "value": "Heat" },
+            { "key": "dry", "value": "Dry" },
+            { "key": "fan_only", "value": "Fan Only" },
+            { "key": "eco", "value": "Eco" },
+            { "key": "sleep", "value": "Sleep" },
+            { "key": "turbo", "value": "Turbo" },
+            { "key": "disarm", "value": "Disarm" },
+            { "key": "arm_stay", "value": "Armed Stay" },
+            { "key": "arm_away", "value": "Armed Away" },
+            { "key": "exit_delay", "value": "Exit Delay" },
+            { "key": "off", "value": "Off" }
+          ]
+        }
+      }
+    ],
+    "actions": [
+      {
+        "label": "Set Mode",
+        "displayType": "list",
+        "list": {
+          "command": "setMode",
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "continuous", "value": "Continuous" },
+            { "key": "cool", "value": "Cool" },
+            { "key": "heat", "value": "Heat" },
+            { "key": "dry", "value": "Dry" },
+            { "key": "fan_only", "value": "Fan Only" },
+            { "key": "eco", "value": "Eco" },
+            { "key": "sleep", "value": "Sleep" },
+            { "key": "turbo", "value": "Turbo" },
+            { "key": "disarm", "value": "Disarm" },
+            { "key": "arm_stay", "value": "Armed Stay" },
+            { "key": "arm_away", "value": "Armed Away" },
+            { "key": "exit_delay", "value": "Exit Delay" },
+            { "key": "off", "value": "Off" }
+          ]
+        }
+      }
+    ]
+  }
+}

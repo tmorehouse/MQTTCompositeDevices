@@ -1,0 +1,26 @@
+{
+  "detailView": [
+    {
+      "label": "Consumption",
+      "displayType": "state",
+      "state": {
+        "label": "{{consumption.value}} {{consumption.unit}}",
+        "unit": "consumption.unit",
+        "alternatives": []
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Consumption",
+        "displayType": "numberField",
+        "numberField": {
+          "value": "consumption.value",
+          "valueType": "number",
+          "unit": "consumption.unit"
+        }
+      }
+    ]
+  }
+}

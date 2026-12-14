@@ -1,0 +1,17 @@
+{
+  "detailView": [
+    {
+      "label": "Status",
+      "displayType": "state",
+      "state": {
+        "label": "{{alert.value}}",
+        "value": "alert.value",
+        "valueType": "string",
+        "alternatives": [
+          { "key": "ok", "value": "OK", "type": "inactive" },
+          { "key": "alert", "value": "Alert", "type": "active" }
+        ]
+      }
+    }
+  ]
+}

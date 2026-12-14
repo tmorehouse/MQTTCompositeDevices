@@ -1,0 +1,17 @@
+{
+  "detailView": [
+    {
+      "label": "Clean Filter",
+      "displayType": "state",
+      "state": {
+        "label": "{{filterClean.value}}",
+        "value": "filterClean.value",
+        "valueType": "string",
+        "alternatives": [
+          { "key": "ok", "value": "OK", "type": "inactive" },
+          { "key": "alert", "value": "Alert", "type": "active" }
+        ]
+      }
+    }
+  ]
+}

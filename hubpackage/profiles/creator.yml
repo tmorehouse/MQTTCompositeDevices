@@ -1,0 +1,55 @@
+name: mqtt-composite-creator.v1
+components:
+  - id: main
+    capabilities:
+      - id: pizzaabout50657.createcomposite
+        version: 1
+      - id: pizzaabout50657.status
+        version: 1
+    categories:
+      - name: Other
+preferences:
+  - title: "Broker IP / Hostname"
+    name: broker
+    description: "IP address or hostname of your MQTT broker"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      minLength: 3
+      maxLength: 128
+      default: "192.168.1.xxx"
+  - title: "Broker Port"
+    name: port
+    description: "MQTT broker port (default 1883)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: 1
+      maximum: 65535
+      default: 1883
+  - title: "Broker Username"
+    name: userid
+    description: "Optional MQTT username (leave xxxxx if none)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "xxxxx"
+  - title: "Broker Password"
+    name: password
+    description: "Optional MQTT password (leave xxxxx if none)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: password
+      default: "xxxxx"
+  - title: "Reconnect Delay (sec)"
+    name: reconndelay
+    description: "Seconds to wait before reconnecting"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: 5
+      maximum: 300
+      default: 15

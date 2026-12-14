@@ -1,0 +1,17 @@
+{
+  "name": "Clean Filter",
+  "attributes": {
+    "filterClean": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "enumCommands": []
+    }
+  },
+  "commands": {}
+}

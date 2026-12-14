@@ -1,0 +1,14 @@
+# SmartThings Edge packaged driver archives
+*.zip
+edge.zip
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.tmp
+*.swp
+*~
+.vscode/
+.idea/

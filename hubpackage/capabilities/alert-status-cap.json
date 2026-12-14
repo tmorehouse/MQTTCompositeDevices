@@ -1,0 +1,17 @@
+{
+  "name": "alertstatus",
+  "attributes": {
+    "alert": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "enumCommands": []
+    }
+  },
+  "commands": {}
+}

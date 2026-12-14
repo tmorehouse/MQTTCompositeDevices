@@ -1,0 +1,107 @@
+name: mqtt-clamped-dimmer.v1
+components:
+  - id: main
+    capabilities:
+      - id: switch
+        version: 1
+      - id: switchLevel
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: Light
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopic (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "State Subscribe Topic"
+    name: subTopic
+    description: "Subtopic or //full/topic (e.g. state)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Publish Base Topic (Optional)"
+    name: pubTopicBase
+    description: "Prefix for command topics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "Level Publish Topic"
+    name: pubTopic
+    description: "Subtopic or //full/topic (e.g. level/set)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "level/set"
+  - title: "Power Publish Topic (Optional)"
+    name: powerPubTopic
+    description: "Separate subtopic or //full/topic for ON/OFF (optional)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Level JSON Key"
+    name: levelKey
+    description: "Dot-notation JSON path (leave blank if plain number)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "level"
+  - title: "Power JSON Key (Optional)"
+    name: powerKey
+    description: "JSON key for ON/OFF (blank to derive from level > 0)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Minimum Value"
+    name: minVal
+    description: "Minimum device value (e.g. 0 or 35)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: -100000
+      maximum: 100000
+      default: 0
+  - title: "Maximum Value"
+    name: maxVal
+    description: "Maximum device value (e.g. 100, 255, or 1000)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: -100000
+      maximum: 100000
+      default: 100
+  - title: "Step Increment"
+    name: stepVal
+    description: "Snap step size in device units (e.g. 1, 5, 10, 100)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: 1
+      maximum: 100000
+      default: 1
+  - title: "Publish QoS"
+    name: qos
+    description: "Quality of Service (0, 1, or 2)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        "0": "0 - At most once"
+        "1": "1 - At least once"
+        "2": "2 - Exactly once"
+      default: "1"

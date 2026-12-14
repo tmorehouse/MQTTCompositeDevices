@@ -1,0 +1,94 @@
+# MQTT Composite Devices (SmartThings Edge Driver)
+
+A modular Samsung SmartThings Edge driver that connects directly to a local MQTT broker (such as Mosquitto) and creates rich, multi-capability **Composite Devices**—eliminating the need to stitch together dozens of single-attribute virtual switches and sensors.
+
+---
+
+## Key Features
+
+- **Direct Local MQTT:** Connects straight from your SmartThings Hub to your local MQTT broker over TCP with automatic reconnects (no cloud bridge required).
+- **Flexible Topic Resolution:**
+  - Set an optional **Subscribe Base Topic** (e.g., `home/telemetry`) and short subtopics (e.g., `outdoor/summary`).
+  - Prefix any subtopic with `//` (e.g., `//meteo/outdoor/state`) to override the base topic when combining data from multiple MQTT sources into a single composite device.
+- **Nested JSON & Plain-Text Support:** Extract nested JSON fields using dot notation (e.g., `state.status` or `current.pressure_msl`), or leave the JSON key blank for plain-text payloads.
+- **Built-in Unit Conversions & Math Scaling:**
+  - **Temperature:** Automatic `°F` / `°C` conversion.
+  - **Atmospheric Pressure:** Automatic `hPa` / `mbar`, `kPa`, and `inHg` conversion.
+  - **Wind Speed:** Automatic `km/h`, `mph`, and `m/s` conversion.
+  - **Rainfall:** Binary rain detection (`Detected` / `Not detected`) paired with numeric rainfall accumulation (`mm` or `in`).
+  - **Gas Meter:** Configurable scale multipliers (e.g., `0.01` for raw hundredths-of-a-unit meter pulses or `1` for pre-scaled readings) across `m³`, `kWh`, `ft³`, `yd³`, `L`, and `gal`.
+- **Modular Architecture:** Each composite device is self-contained in its own profile (`profiles/*.yml`) and Lua handler (`src/devices/*.lua`).
+
+---
+
+## Supported Composite Devices
+
+| Device Type | Profile | Capabilities & Components | Typical Use Cases |
+| :--- | :--- | :--- | :--- |
+| **Security Panel** | `mqtt-security-panel.v1` | Arm Away, Arm Stay, Disarm, Alarm State, Chime, Siren/Strobe | Qolsys IQ Panel (`qolsys-controller`), DSC, Honeywell |
+| **Motion Multi-Sensor** | `mqtt-motion-multi.v1` | Motion, Temperature, Battery | Security PIRs, Zigbee/433MHz motion sensors |
+| **Contact / Glass Multi-Sensor** | `mqtt-contact-multi.v1` | Contact (`open`/`closed`), Temperature, Battery | Door/window sensors, glass-break sensors |
+| **Water / Leak Multi-Sensor** | `mqtt-water-multi.v1` | Water (`wet`/`dry`), Temperature, Battery | Flood/leak probes, sump sensors |
+| **Smoke Multi-Sensor** | `mqtt-smoke-multi.v1` | Smoke (`detected`/`clear`), Temperature, Battery, plus **Alert Contact** child component | Smoke/CO detectors with voice-assistant routine trigger support |
+| **Dehumidifier** | `mqtt-dehumidifier.v1` | Power, Mode, Target Humidity, Current Humidity, Ambient Temp, Fan Speed, **Bucket Full**, **Clean Filter** | Smart dehumidifiers, ESPHome appliances |
+| **AC / Heat Pump** | `mqtt-ac-heatpump.v1` | Power, Thermostat Mode, Heating/Cooling Setpoints, Indoor Temp & Humidity, Fan Speed, **Outdoor Temp**, **Vertical/Horizontal Swing**, **Eco**, **Boost** | Mini-splits, central heat pumps |
+| **Weather Station** | `mqtt-weather-station.v1` | **Outdoor** (Temp, Humidity, Wind Speed, Rain Sensor, Rainfall `mm`/`in`, Pressure, Lux, UV, Battery) + **Indoor** (Temp, Humidity) | `rtl_433` weather stations, Open-Meteo / local telemetry rollups |
+| **Gas Meter** | `mqtt-gas-meter.v1` | **Gas Meter** (Absolute Reading in `m³`/`kWh`), **Current Hour** (`m³`/`ft³`/`yd³`/`L`/`gal`), **Current Day** | `rtl_433` SCM/ERT utility meters, database rollups |
+| **Clamped Dimmer / Slider** | `mqtt-clamped-dimmer.v1` | Switch, Dimmer Level (`0–100%`) with configurable min/max clamping | Fans, blinds, variable-speed controllers |
+
+---
+
+## Installation & Setup
+
+### 1. Install the Driver
+1. Enroll your SmartThings Hub in the driver channel and install **MQTT Composite Devices V1.0**.
+2. Open the SmartThings mobile app and tap **+ → Add device → Scan nearby**.
+3. Open the newly discovered **MQTT Composite Creator** device.
+
+### 2. Configure Your MQTT Broker
+Open **MQTT Composite Creator → ⋮ → Settings** and enter:
+- **Broker IP / Hostname:** Local IP address or hostname of your MQTT broker (e.g., `192.168.1.50`).
+- **Broker Port:** Default `1883`.
+- **Broker Username / Password:** Optional (leave `xxxxx` if anonymous).
+- **Reconnect Delay (sec):** Default `15`.
+
+Once connected, the status card displays **`Connected (0 devices)`**.
+
+### 3. Create & Configure Composite Devices
+1. On **MQTT Composite Creator**, tap **Create Composite Device** and select the desired device type.
+2. Open the newly spawned device, tap **⋮ → Settings**, and enter your MQTT topics and JSON keys.
+3. Pull down to refresh on the device screen (or wait for the next MQTT publish) to populate live values.
+
+---
+
+## SmartThings & Google Home Compatibility Notes
+
+When linking SmartThings to **Google Home**, Google's cloud-to-cloud integration applies several platform-level behaviors:
+
+- **Multi-Sensors (`Motion`, `Contact`, `Water`):** Google Home always displays a **static active/open icon** on the main device tile in the Google Home app. However, **Google Home Household/Personal Routines** and **voice queries** (*"Hey Google, is the front door open?"*) accurately respond to live state changes.
+- **Smoke Multi-Sensor (`Alert Contact`):** Google Home and Alexa block native `smokeDetector` events from triggering routines. This driver mirrors smoke alerts onto a secondary **Alert Contact** component (`open` = smoke detected, `closed` = clear) so you can trigger voice-assistant routines reliably.
+- **Weather Station:** Google Home imports **Outdoor** and **Indoor** temperature and humidity for voice queries, while **Wind Speed**, **Rain Sensor**, **Rainfall**, **Pressure**, **Illuminance**, and **UV Index** remain exclusive to the SmartThings app and SmartThings Routines.
+- **Wind Speed Units:** SmartThings' standard `windSpeed` capability only supports `m/s` or `mph`. Incoming `km/h`, `mph`, or `m/s` payloads are automatically converted to `m/s` for SmartThings compatibility.
+- **Gas Meter:** SmartThings' Google Home integration does not import `gasMeter` or custom consumption components; use SmartThings Routines and History graphs for utility monitoring and alerts.
+
+---
+
+## Repository Structure
+
+```text
+hubpackage/
+├── config.yml                  # Driver metadata and permissions
+├── capabilities/               # Custom capability & presentation JSON definitions
+├── profiles/                   # SmartThings Edge device profile YAML files
+└── src/
+    ├── init.lua                # MQTT client lifecycle, topic routing, and device creation
+    ├── util.lua                # Topic resolution, JSON dot-path parser, unit converters
+    └── devices/                # Modular per-device handlers
+        ├── ac_heatpump.lua
+        ├── clamped_dimmer.lua
+        ├── dehumidifier.lua
+        ├── gas_meter.lua
+        ├── multisensor.lua
+        ├── security_panel.lua
+        └── weather_station.lua
+```

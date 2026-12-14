@@ -1,0 +1,38 @@
+{
+  "detailView": [
+    {
+      "label": "Target",
+      "displayType": "stepper",
+      "stepper": {
+        "range": [ -100000, 100000 ],
+        "step": 1,
+        "command": "setSliderValue",
+        "value": "sliderValue.value"
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Target",
+        "displayType": "numberField",
+        "numberField": {
+          "value": "sliderValue.value",
+          "valueType": "integer",
+          "range": [ -100000, 100000 ]
+        }
+      }
+    ],
+    "actions": [
+      {
+        "label": "Set Target",
+        "displayType": "numberField",
+        "numberField": {
+          "command": "setSliderValue",
+          "argumentType": "integer",
+          "range": [ -100000, 100000 ]
+        }
+      }
+    ]
+  }
+}

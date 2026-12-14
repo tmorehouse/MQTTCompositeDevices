@@ -1,0 +1,26 @@
+{
+  "detailView": [
+    {
+      "label": "Rainfall",
+      "displayType": "state",
+      "state": {
+        "label": "{{rainfall.value}} {{rainfall.unit}}",
+        "unit": "rainfall.unit",
+        "alternatives": []
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Rainfall",
+        "displayType": "numberField",
+        "numberField": {
+          "value": "rainfall.value",
+          "valueType": "number",
+          "unit": "rainfall.unit"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Bucket Full",
+  "attributes": {
+    "bucketFull": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "enumCommands": []
+    }
+  },
+  "commands": {}
+}

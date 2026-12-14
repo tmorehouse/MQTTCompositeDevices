@@ -1,0 +1,45 @@
+{
+  "id": "pizzaabout50657.fanspeed",
+  "version": 1,
+  "name": "Fan Speed",
+  "attributes": {
+    "fanSpeed": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "setter": "setFanSpeed",
+      "enumCommands": []
+    },
+    "supportedFanSpeeds": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "enumCommands": []
+    }
+  },
+  "commands": {
+    "setFanSpeed": {
+      "name": "setFanSpeed",
+      "arguments": [
+        {
+          "name": "value",
+          "optional": false,
+          "schema": { "type": "string" }
+        }
+      ]
+    }
+  }
+}

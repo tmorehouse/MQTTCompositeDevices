@@ -1,0 +1,362 @@
+name: mqtt-ac-heatpump.v1
+components:
+  - id: main
+    label: "Thermostat"
+    capabilities:
+      - id: switch
+        version: 1
+      - id: thermostatMode
+        version: 1
+      - id: thermostatCoolingSetpoint
+        version: 1
+      - id: thermostatHeatingSetpoint
+        version: 1
+      - id: temperatureMeasurement
+        version: 1
+      - id: relativeHumidityMeasurement
+        version: 1
+      - id: pizzaabout50657.fanspeed
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: Thermostat
+  - id: outdoorTemp
+    label: "Outdoor Temperature"
+    capabilities:
+      - id: temperatureMeasurement
+        version: 1
+    categories:
+      - name: TempSensor
+  - id: swingV
+    label: "Vertical Swing"
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+  - id: swingH
+    label: "Horizontal Swing"
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+  - id: eco
+    label: "Eco"
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+  - id: boost
+    label: "Boost"
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+preferences:
+  - title: "System Type"
+    name: systemType
+    description: "Select Cool-Only AC or Heat Pump (enables Heat mode)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        ac: "Air Conditioner (Cool Only)"
+        heatpump: "Heat Pump (Cool + Heat)"
+      default: heatpump
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "Publish Base Topic (Optional)"
+    name: pubTopicBase
+    description: "Prefix for command topics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "Temperature Unit"
+    name: tempUnit
+    description: "Unit reported & expected by MQTT device"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        C: "Celsius (C)"
+        F: "Fahrenheit (F)"
+      default: C
+  - title: "ON Command Payload"
+    name: onPayload
+    description: "Payload sent for ON (e.g. ON, 1, true)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "ON"
+  - title: "OFF Command Payload"
+    name: offPayload
+    description: "Payload sent for OFF (e.g. OFF, 0, false)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "OFF"
+  - title: "Power Subscribe Topic"
+    name: powerSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Power JSON Key"
+    name: powerKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "power"
+  - title: "Power Publish Topic"
+    name: powerPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "power/set"
+  - title: "Mode Subscribe Topic"
+    name: modeSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Mode JSON Key"
+    name: modeKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "mode"
+  - title: "Mode Publish Topic"
+    name: modePubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "mode/set"
+  - title: "Target Temp Subscribe Topic"
+    name: targetSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Target Temp JSON Key"
+    name: targetKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "target"
+  - title: "Target Temp Publish Topic"
+    name: targetPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "target/set"
+  - title: "Indoor Temp Subscribe Topic"
+    name: tempSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Indoor Temp JSON Key"
+    name: tempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "indoor_temperature"
+  - title: "Humidity Subscribe Topic"
+    name: humiditySubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Humidity JSON Key"
+    name: humidityKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Outdoor Temp Subscribe Topic"
+    name: outdoorTempSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Outdoor Temp JSON Key"
+    name: outdoorTempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "outdoor_temperature"
+  - title: "Fan Speed Subscribe Topic"
+    name: fanSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Fan Speed JSON Key"
+    name: fanKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "fan_speed"
+  - title: "Fan Speed Publish Topic"
+    name: fanPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "fan_speed/set"
+  - title: "Vertical Swing SubTopic"
+    name: swingVSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Vertical Swing JSON Key"
+    name: swingVKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "swing_v"
+  - title: "Vertical Swing PubTopic"
+    name: swingVPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "swing_v/set"
+  - title: "Horizontal Swing SubTopic"
+    name: swingHSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Horizontal Swing JSON Key"
+    name: swingHKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "swing_h"
+  - title: "Horizontal Swing PubTopic"
+    name: swingHPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "swing_h/set"
+  - title: "Eco Mode SubTopic"
+    name: ecoSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Eco Mode JSON Key"
+    name: ecoKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "eco"
+  - title: "Eco Mode PubTopic"
+    name: ecoPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "eco/set"
+  - title: "Boost / Turbo SubTopic"
+    name: boostSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Boost / Turbo JSON Key"
+    name: boostKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "boost"
+  - title: "Boost / Turbo PubTopic"
+    name: boostPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "boost/set"
+  - title: "Publish QoS"
+    name: qos
+    description: "Quality of Service (0, 1, or 2)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        "0": "0 - At most once"
+        "1": "1 - At least once"
+        "2": "2 - Exactly once"
+      default: "1"

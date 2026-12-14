@@ -1,0 +1,17 @@
+{
+  "detailView": [
+    {
+      "label": "Bucket Full",
+      "displayType": "state",
+      "state": {
+        "label": "{{bucketFull.value}}",
+        "value": "bucketFull.value",
+        "valueType": "string",
+        "alternatives": [
+          { "key": "ok", "value": "OK", "type": "inactive" },
+          { "key": "alert", "value": "Alert", "type": "active" }
+        ]
+      }
+    }
+  ]
+}

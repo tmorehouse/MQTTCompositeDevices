@@ -1,0 +1,29 @@
+{
+  "name": "modeselector",
+  "attributes": {
+    "mode": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string", "enum": [ "auto", "manual", "continuous", "cool", "heat", "dry", "fan_only", "eco", "sleep", "turbo", "disarm", "arm_stay", "arm_away", "exit_delay", "off" ] }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "setter": "setMode",
+      "enumCommands": []
+    }
+  },
+  "commands": {
+    "setMode": {
+      "name": "setMode",
+      "arguments": [
+        {
+          "name": "value",
+          "optional": false,
+          "schema": { "type": "string", "enum": [ "auto", "manual", "continuous", "cool", "heat", "dry", "fan_only", "eco", "sleep", "turbo", "disarm", "arm_stay", "arm_away", "exit_delay", "off" ] }
+        }
+      ]
+    }
+  }
+}

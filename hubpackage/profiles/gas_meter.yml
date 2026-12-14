@@ -1,0 +1,129 @@
+name: mqtt-gas-meter.v1
+components:
+  - id: main
+    label: "Gas Meter"
+    capabilities:
+      - id: gasMeter
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: GasMeter
+  - id: currentHour
+    label: "Current Hour"
+    capabilities:
+      - id: pizzaabout50657.gasConsumption
+        version: 1
+    categories:
+      - name: GasMeter
+  - id: currentDay
+    label: "Current Day"
+    capabilities:
+      - id: pizzaabout50657.gasConsumption
+        version: 1
+    categories:
+      - name: GasMeter
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "Absolute Reading Subscribe Topic"
+    name: absSubTopic
+    description: "Subtopic or //full/topic for total meter reading"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Absolute Reading JSON Key"
+    name: absKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "consumption"
+  - title: "Absolute Scale Multiplier"
+    name: absScale
+    description: "Multiply raw reading by this factor (e.g. 1 or 0.01)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "1"
+  - title: "Absolute Reading Unit"
+    name: absUnit
+    description: "Unit for main Gas Meter reading (m3 or kWh)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        m3: "Cubic Meters (m3)"
+        kWh: "Kilowatt-hours (kWh)"
+      default: m3
+  - title: "Current Hour Subscribe Topic"
+    name: hourSubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Current Hour JSON Key"
+    name: hourKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Current Hour Scale Multiplier"
+    name: hourScale
+    description: "Multiply raw hourly value by this factor (default 1)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "1"
+  - title: "Current Day Subscribe Topic"
+    name: daySubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Current Day JSON Key"
+    name: dayKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Current Day Scale Multiplier"
+    name: dayScale
+    description: "Multiply raw daily value by this factor (default 1)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "1"
+  - title: "Rollup Display Unit"
+    name: rollupUnit
+    description: "Unit for Current Hour and Current Day"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        m3: "Cubic Meters (m3)"
+        ft3: "Cubic Feet (ft3)"
+        yd3: "Cubic Yards (yd3)"
+        L: "Liters (L)"
+        gal: "Gallons (gal)"
+      default: m3

@@ -1,0 +1,97 @@
+name: mqtt-water-multi.v1
+components:
+  - id: main
+    capabilities:
+      - id: waterSensor
+        version: 1
+      - id: temperatureMeasurement
+        version: 1
+      - id: battery
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: WaterSensor
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "qolsys/v1/iq_panel/zone"
+  - title: "Water / Leak Subscribe Topic"
+    name: waterSubTopic
+    description: "Subtopic or //full/topic (e.g. 1)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "xxxxx"
+  - title: "Water / Leak JSON Key"
+    name: waterKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state.status"
+  - title: "Wet / Leak Values"
+    name: wetValues
+    description: "Comma-separated MQTT values"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "Open,Wet,Alarm,Detected,ON,1,true"
+  - title: "Dry / Normal Values"
+    name: dryValues
+    description: "Comma-separated MQTT values"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "Closed,Dry,Clear,Normal,OFF,0,false"
+  - title: "Temperature Subscribe Topic"
+    name: tempSubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Temperature JSON Key"
+    name: tempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Temperature Unit"
+    name: tempUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        C: "Celsius (C)"
+        F: "Fahrenheit (F)"
+      default: F
+  - title: "Battery Subscribe Topic"
+    name: batterySubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Battery JSON Key"
+    name: batteryKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""

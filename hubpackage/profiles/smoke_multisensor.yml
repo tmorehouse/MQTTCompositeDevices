@@ -1,0 +1,105 @@
+name: mqtt-smoke-multi.v1
+components:
+  - id: main
+    label: "Smoke Detector"
+    capabilities:
+      - id: smokeDetector
+        version: 1
+      - id: temperatureMeasurement
+        version: 1
+      - id: battery
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: SmokeDetector
+  - id: alertContact
+    label: "Alert Contact"
+    capabilities:
+      - id: contactSensor
+        version: 1
+    categories:
+      - name: ContactSensor
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "qolsys/v1/iq_panel/zone"
+  - title: "Smoke Subscribe Topic"
+    name: smokeSubTopic
+    description: "Subtopic or //full/topic (e.g. 1)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "xxxxx"
+  - title: "Smoke JSON Key"
+    name: smokeKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state.status"
+  - title: "Smoke Detected Values"
+    name: detectedValues
+    description: "Comma-separated MQTT values"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "Open,Alarm,Detected,ON,1,true"
+  - title: "Smoke Clear Values"
+    name: clearValues
+    description: "Comma-separated MQTT values"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "Closed,Clear,Normal,OFF,0,false"
+  - title: "Temperature Subscribe Topic"
+    name: tempSubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Temperature JSON Key"
+    name: tempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Temperature Unit"
+    name: tempUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        C: "Celsius (C)"
+        F: "Fahrenheit (F)"
+      default: F
+  - title: "Battery Subscribe Topic"
+    name: batterySubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Battery JSON Key"
+    name: batteryKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""

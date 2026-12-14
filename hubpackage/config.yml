@@ -1,0 +1,5 @@
+name: "MQTT Composite Devices V1.0"
+packageKey: "mqtt-composite-devices-v1"
+permissions:
+  lan: {}
+  discovery: {}

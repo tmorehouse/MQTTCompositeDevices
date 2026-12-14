@@ -1,0 +1,132 @@
+name: mqtt-security-panel.v1
+components:
+  - id: main
+    capabilities:
+      - id: switch
+        version: 1
+      - id: pizzaabout50657.modeselector
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: SecuritySystem
+  - id: armStay
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+  - id: armAway
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopic (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "qolsys/v1/iq_panel/partition"
+  - title: "State Subscribe Topic"
+    name: subTopic
+    description: "Subtopic or //full/topic (e.g. 0)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "0"
+  - title: "Status JSON Key"
+    name: statusKey
+    description: "Dot-notation JSON path (leave blank if plain string)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state.status"
+  - title: "Armed Stay Values"
+    name: stayValues
+    description: "Comma-separated MQTT values for Armed Stay"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "arm_stay,arm_stay_exit_delay"
+  - title: "Armed Away Values"
+    name: awayValues
+    description: "Comma-separated MQTT values for Armed Away"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "arm_away,arm_away_exit_delay"
+  - title: "Exit Delay Values"
+    name: exitDelayValues
+    description: "Comma-separated MQTT values for Exit Delay"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "arm_stay_exit_delay,arm_away_exit_delay"
+  - title: "Disarmed Values"
+    name: disarmValues
+    description: "Comma-separated MQTT values for Disarmed"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "disarm"
+  - title: "Publish Base Topic (Optional)"
+    name: pubTopicBase
+    description: "Prefix for command topic (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "qolsys/v1/iq_panel/partition"
+  - title: "Command Publish Topic"
+    name: pubTopic
+    description: "Subtopic or //full/topic (e.g. 0/set)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "0/set"
+  - title: "Arm Stay Command Payload"
+    name: cmdArmStay
+    description: "Payload published for Arm Stay (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "{\"command\":\"ARM_STAY\"}"
+  - title: "Arm Away Command Payload"
+    name: cmdArmAway
+    description: "Payload published for Arm Away (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "{\"command\":\"ARM_AWAY\"}"
+  - title: "Disarm Command Payload"
+    name: cmdDisarm
+    description: "Payload published for Disarm (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Publish QoS"
+    name: qos
+    description: "Quality of Service (0, 1, or 2)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        "0": "0 - At most once"
+        "1": "1 - At least once"
+        "2": "2 - Exactly once"
+      default: "1"

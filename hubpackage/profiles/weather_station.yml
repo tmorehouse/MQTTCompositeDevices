@@ -1,0 +1,247 @@
+name: mqtt-weather-station.v1
+components:
+  - id: main
+    label: "Outdoor"
+    capabilities:
+      - id: temperatureMeasurement
+        version: 1
+      - id: relativeHumidityMeasurement
+        version: 1
+      - id: windSpeed
+        version: 1
+      - id: rainSensor
+        version: 1
+      - id: pizzaabout50657.rainfall
+        version: 1
+      - id: atmosphericPressureMeasurement
+        version: 1
+      - id: illuminanceMeasurement
+        version: 1
+      - id: ultravioletIndex
+        version: 1
+      - id: battery
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: WeatherStation
+  - id: indoor
+    label: "Indoor"
+    capabilities:
+      - id: temperatureMeasurement
+        version: 1
+      - id: relativeHumidityMeasurement
+        version: 1
+    categories:
+      - name: TempSensor
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "weather/xxxxx"
+  - title: "Outdoor Temp Subscribe Topic"
+    name: tempSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Outdoor Temp JSON Key"
+    name: tempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "temperature"
+  - title: "Temperature Unit"
+    name: tempUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        C: "Celsius (C)"
+        F: "Fahrenheit (F)"
+      default: C
+  - title: "Outdoor Humidity Subscribe Topic"
+    name: humiditySubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Outdoor Humidity JSON Key"
+    name: humidityKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "humidity"
+  - title: "Wind Speed Subscribe Topic"
+    name: windSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Wind Speed JSON Key"
+    name: windKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "wind_speed"
+  - title: "Wind Speed Unit"
+    name: windUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        kmh: "km/h"
+        mph: "mph"
+        ms: "m/s"
+      default: kmh
+  - title: "Rain Subscribe Topic"
+    name: rainSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Rain JSON Key"
+    name: rainKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "rain"
+  - title: "Rain Amount Unit"
+    name: rainUnit
+    description: "Unit for numeric rainfall amount (mm or in)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        mm: "Millimeters (mm)"
+        in: "Inches (in)"
+      default: mm
+  - title: "Pressure Subscribe Topic"
+    name: pressureSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Pressure JSON Key"
+    name: pressureKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Pressure Unit"
+    name: pressureUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        hpa: "hPa / mbar"
+        kpa: "kPa"
+        inhg: "inHg"
+      default: hpa
+  - title: "Light / Lux Subscribe Topic"
+    name: lightSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Light / Lux JSON Key"
+    name: lightKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "UV Index Subscribe Topic"
+    name: uvSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "UV Index JSON Key"
+    name: uvKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Indoor Temp Subscribe Topic"
+    name: indoorTempSubTopic
+    description: "Subtopic or //full/topic (blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Indoor Temp JSON Key"
+    name: indoorTempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Indoor Humidity Subscribe Topic"
+    name: indoorHumiditySubTopic
+    description: "Subtopic or //full/topic (blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Indoor Humidity JSON Key"
+    name: indoorHumidityKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Battery Subscribe Topic"
+    name: batterySubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Battery JSON Key"
+    name: batteryKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "battery"
