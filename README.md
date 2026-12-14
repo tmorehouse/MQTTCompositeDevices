@@ -99,6 +99,12 @@ hubpackage/
         └── weather_station.lua
 ```
 
+## Companion Projects
+
+Looking to feed local media playback states into **MQTTCompositeDevices**? Check out thise following companion projects on GitHub (`tmorehouse`):
+
+- **media-mqtt-bridge** (`https://github.com/tmorehouse/midea-mqtt-bridge`): Publishes local media player states and playback metadata to MQTT.
+
 ## Credits & License
 
 - Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevices) SmartThings Edge driver.
