@@ -1,6 +1,6 @@
 # MQTT Composite Devices (SmartThings Edge Driver)
 
-A modular Samsung SmartThings Edge driver that connects directly to a local MQTT broker (such as Mosquitto) and creates rich, multi-capability **Composite Devices**—eliminating the need to stitch together dozens of single-attribute virtual switches and sensors.
+A modular Samsung SmartThings Edge driver that connects directly to a local MQTT broker (such as Mosquitto) and creates rich, multi-capability **Composite Devices** - eliminating the need to stitch together dozens of single-attribute virtual switches and sensors.
 
 ---
 
