@@ -121,6 +121,9 @@ function handler.handle_message(device, topic, payload)
     local l_raw = util.extract_value(payload, prefs.lightKey)
     local l_num = tonumber(l_raw)
     if l_num then
+      if prefs.lightUnit == "wm2" then
+        l_num = l_num * 120
+      end
       l_num = math.max(0, math.floor(l_num + 0.5))
       device:emit_event(capabilities.illuminanceMeasurement.illuminance(l_num))
     end

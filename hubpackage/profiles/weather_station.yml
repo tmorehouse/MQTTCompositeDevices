@@ -181,6 +181,16 @@ preferences:
     definition:
       stringType: text
       default: ""
+  - title: "Light / Lux Unit"
+    name: lightUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        lux: "Lux (lx)"
+        wm2: "Solar Radiation (W/m2)"
+      default: lux
   - title: "UV Index Subscribe Topic"
     name: uvSubTopic
     description: "Subtopic or //full/topic (blank to disable)"

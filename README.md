@@ -22,6 +22,7 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevi
   - **Wind Speed:** Automatic `km/h`, `mph`, and `m/s` conversion.
   - **Rainfall:** Binary rain detection (`Detected` / `Not detected`) paired with numeric rainfall accumulation (`mm` or `in`).
   - **Gas Meter:** Configurable scale multipliers (e.g., `0.01` for raw hundredths-of-a-unit meter pulses or `1` for pre-scaled readings) across `m³`, `kWh`, `ft³`, `yd³`, `L`, and `gal`.
+  - **Illuminance / Solar Radiation:** Supports direct `lux` readings or automatic `W/m²` to `lux` conversion (`1 W/m² = 120 lux`) for solar irradiance feeds such as Open-Meteo.
 - **Modular Architecture:** Each composite device is self-contained in its own profile (`profiles/*.yml`) and Lua handler (`src/devices/*.lua`).
 
 ---
