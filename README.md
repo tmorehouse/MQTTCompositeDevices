@@ -1,6 +1,8 @@
-# MQTT Composite Devices (SmartThings Edge Driver)
+# MQTTCompositeDevices (SmartThings Edge Driver)
 
-A modular Samsung SmartThings Edge driver that connects directly to a local MQTT broker (such as Mosquitto) and creates rich, multi-capability **Composite Devices** - eliminating the need to stitch together dozens of single-attribute virtual switches and sensors.
+A modular Samsung SmartThings Edge driver that connects directly to a local MQTT broker (such as Mosquitto) and creates rich, multi-capability **Composite Devices**.
+
+Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevices) Edge driver, **MQTTCompositeDevices** is designed to act as a companion driver for devices and telemetry feeds that combine multiple sensors or controls into a single SmartThings tile, eliminating the need to stitch together dozens of single-attribute virtual switches and sensors.
 
 ---
 
@@ -34,7 +36,7 @@ A modular Samsung SmartThings Edge driver that connects directly to a local MQTT
 | **AC / Heat Pump** | `mqtt-ac-heatpump.v1` | Power, Thermostat Mode, Heating/Cooling Setpoints, Indoor Temp & Humidity, Fan Speed, **Outdoor Temp**, **Vertical/Horizontal Swing**, **Eco**, **Boost** | Mini-splits, central heat pumps |
 | **Weather Station** | `mqtt-weather-station.v1` | **Outdoor** (Temp, Humidity, Wind Speed, Rain Sensor, Rainfall `mm`/`in`, Pressure, Lux, UV, Battery) + **Indoor** (Temp, Humidity) | `rtl_433` weather stations, Open-Meteo / local telemetry rollups |
 | **Gas Meter** | `mqtt-gas-meter.v1` | **Gas Meter** (Absolute Reading in `m³`/`kWh`), **Current Hour** (`m³`/`ft³`/`yd³`/`L`/`gal`), **Current Day** | `rtl_433` SCM/ERT utility meters, database rollups |
-| **Clamped Dimmer / Slider** | `mqtt-clamped-dimmer.v1` | Switch, Dimmer Level (`0–100%`) with configurable min/max clamping | Fans, blinds, variable-speed controllers |
+| **Clamped Dimmer / Slider** | `mqtt-clamped-dimmer.v1` | Switch, Dimmer Level (`0-100%`) with configurable min/max clamping | Fans, blinds, variable-speed controllers |
 
 ---
 
@@ -42,11 +44,11 @@ A modular Samsung SmartThings Edge driver that connects directly to a local MQTT
 
 ### 1. Install the Driver
 1. Enroll your SmartThings Hub in the driver channel and install **MQTT Composite Devices V1.0**.
-2. Open the SmartThings mobile app and tap **+ → Add device → Scan nearby**.
+2. Open the SmartThings mobile app and tap **+ -> Add device -> Scan nearby**.
 3. Open the newly discovered **MQTT Composite Creator** device.
 
 ### 2. Configure Your MQTT Broker
-Open **MQTT Composite Creator → ⋮ → Settings** and enter:
+Open **MQTT Composite Creator -> ⋮ -> Settings** and enter:
 - **Broker IP / Hostname:** Local IP address or hostname of your MQTT broker (e.g., `192.168.1.50`).
 - **Broker Port:** Default `1883`.
 - **Broker Username / Password:** Optional (leave `xxxxx` if anonymous).
@@ -56,7 +58,7 @@ Once connected, the status card displays **`Connected (0 devices)`**.
 
 ### 3. Create & Configure Composite Devices
 1. On **MQTT Composite Creator**, tap **Create Composite Device** and select the desired device type.
-2. Open the newly spawned device, tap **⋮ → Settings**, and enter your MQTT topics and JSON keys.
+2. Open the newly spawned device, tap **⋮ -> Settings**, and enter your MQTT topics and JSON keys.
 3. Pull down to refresh on the device screen (or wait for the next MQTT publish) to populate live values.
 
 ---
@@ -92,3 +94,8 @@ hubpackage/
         ├── security_panel.lua
         └── weather_station.lua
 ```
+
+## Credits & License
+
+- Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevices) SmartThings Edge driver.
+- Licensed under the [Apache License 2.0](LICENSE).
