@@ -103,7 +103,7 @@ hubpackage/
 
 Looking to feed local media playback states into **MQTTCompositeDevices**? Check out thise following companion projects on GitHub (`tmorehouse`):
 
-- **media-mqtt-bridge** (`https://github.com/tmorehouse/midea-mqtt-bridge`): Publishes local media player states and playback metadata to MQTT.
+- [**midea-mqtt-bridge**](`https://github.com/tmorehouse/midea-mqtt-bridge`): A lightweight, modular Python daemon that bridges Midea (and Midea OEM brands such as MrCool, Danby, Frigidaire, Toshiba, Comfee, and Carrier) local LAN appliances to an MQTT broker.
 
 ## Credits & License
 
