@@ -1,5 +1,8 @@
 # MQTTCompositeDevices (SmartThings Edge Driver)
 
+> **Status: Active Development (Beta)**
+> This driver is currently under active development and real-world testing. Core MQTT connectivity, multi-sensors, and weather station telemetry are live, while additional composite device profiles are still being refined. Please open a GitHub Issue if you encounter any bugs or have device requests.
+
 A modular Samsung SmartThings Edge driver that connects directly to a local MQTT broker (such as Mosquitto) and creates rich, multi-capability **Composite Devices**.
 
 Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevices) Edge driver, **MQTTCompositeDevices** is designed to act as a companion driver for devices and telemetry feeds that combine multiple sensors or controls into a single SmartThings tile, eliminating the need to stitch together dozens of single-attribute virtual switches and sensors.
@@ -42,10 +45,11 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevi
 
 ## Installation & Setup
 
-### 1. Install the Driver
-1. Enroll your SmartThings Hub in the driver channel and install **MQTT Composite Devices V1.0**.
-2. Open the SmartThings mobile app and tap **+ -> Add device -> Scan nearby**.
-3. Open the newly discovered **MQTT Composite Creator** device.
+### 1. Enroll & Install the Driver
+1. Open the **[MQTT Composite Devices Channel Invitation](https://bestow-regional.api.smartthings.com/invite/RPMxkyAALYjm)** and sign in with your Samsung/SmartThings account.
+2. Select your SmartThings Hub, click **Enroll**, then click **Available Drivers** and install **MQTT Composite Devices V1.0**.
+3. Open the SmartThings mobile app and tap **+ -> Add device -> Scan nearby**.
+4. Open the newly discovered **MQTT Composite Creator** device.
 
 ### 2. Configure Your MQTT Broker
 Open **MQTT Composite Creator -> ⋮ -> Settings** and enter:
