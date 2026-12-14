@@ -31,10 +31,10 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevi
 | Device Type | Profile | Capabilities & Components | Typical Use Cases |
 | :--- | :--- | :--- | :--- |
 | **Security Panel** | `mqtt-security-panel.v1` | Arm Away, Arm Stay, Disarm, Alarm State, Chime, Siren/Strobe | Qolsys IQ Panel (`qolsys-controller`), DSC, Honeywell |
-| **Motion Multi-Sensor** | `mqtt-motion-multi.v1` | Motion, Temperature, Battery | Security PIRs, Zigbee/433MHz motion sensors |
-| **Contact / Glass Multi-Sensor** | `mqtt-contact-multi.v1` | Contact (`open`/`closed`), Temperature, Battery | Door/window sensors, glass-break sensors |
-| **Water / Leak Multi-Sensor** | `mqtt-water-multi.v1` | Water (`wet`/`dry`), Temperature, Battery | Flood/leak probes, sump sensors |
-| **Smoke Multi-Sensor** | `mqtt-smoke-multi.v1` | Smoke (`detected`/`clear`), Temperature, Battery, plus **Alert Contact** child component | Smoke/CO detectors with voice-assistant routine trigger support |
+| **Motion Multi-Sensor** | `mqtt-motion-multi.v1` | Motion, Temperature, Battery | PowerG sensors (DSC, Visonic, Qolsys), security PIRs, Zigbee/433MHz motion sensors |
+| **Contact / Glass Multi-Sensor** | `mqtt-contact-multi.v1` | Contact (`open`/`closed`), Temperature, Battery | PowerG door/window and glass-break sensors, Zigbee/433MHz contact sensors |
+| **Water / Leak Multi-Sensor** | `mqtt-water-multi.v1` | Water (`wet`/`dry`), Temperature, Battery | PowerG flood/temperature sensors, leak probes, sump sensors |
+| **Smoke Multi-Sensor** | `mqtt-smoke-multi.v1` | Smoke (`detected`/`clear`), Temperature, Battery, plus **Alert Contact** child component | PowerG smoke/heat detectors, Zigbee/433MHz smoke sensors. Voice-assistant routine trigger support |
 | **Dehumidifier** | `mqtt-dehumidifier.v1` | Power, Mode, Target Humidity, Current Humidity, Ambient Temp, Fan Speed, **Bucket Full**, **Clean Filter** | Smart dehumidifiers, ESPHome appliances |
 | **AC / Heat Pump** | `mqtt-ac-heatpump.v1` | Power, Thermostat Mode, Heating/Cooling Setpoints, Indoor Temp & Humidity, Fan Speed, **Outdoor Temp**, **Vertical/Horizontal Swing**, **Eco**, **Boost** | Mini-splits, central heat pumps |
 | **Weather Station** | `mqtt-weather-station.v1` | **Outdoor** (Temp, Humidity, Wind Speed, Rain Sensor, Rainfall `mm`/`in`, Pressure, Lux, UV, Battery) + **Indoor** (Temp, Humidity) | `rtl_433` weather stations, Open-Meteo / local telemetry rollups |
