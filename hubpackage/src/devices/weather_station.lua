@@ -1,6 +1,6 @@
 local capabilities = require "st.capabilities"
 local util = require "util"
-local rain_cap = capabilities["pizzaabout50657.rainfall"]
+local precip_cap = capabilities["pizzaabout50657.precipitation"]
 
 local handler = {}
 
@@ -28,7 +28,9 @@ function handler.init_defaults(device)
   end
   if is_configured(prefs.rainSubTopic) then
     device:emit_event(capabilities.rainSensor.rain.undetected())
-    device:emit_event(rain_cap.rainfall({ value = 0, unit = prefs.rainUnit or "mm" }))
+  end
+  if is_configured(prefs.precipSubTopic) then
+    device:emit_event(precip_cap.precipitation({ value = 0, unit = prefs.precipDisplayUnit or "mm" }))
   end
   if is_configured(prefs.pressureSubTopic) then
     device:emit_event(capabilities.atmosphericPressureMeasurement.atmosphericPressure({ value = 101.3, unit = "kPa" }))
@@ -86,16 +88,14 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 4. Rain Sensor & Numeric Rainfall
+  -- 4. Rain Sensor (binary detected / undetected)
   if topic_matches_field(base, prefs.rainSubTopic, topic) then
     local r_raw = util.extract_value(payload, prefs.rainKey)
     if r_raw ~= nil then
       local r_num = tonumber(r_raw)
-      local rain_unit = prefs.rainUnit or "mm"
       local is_wet = false
       if r_num ~= nil then
         is_wet = (r_num > 0)
-        device:emit_event(rain_cap.rainfall({ value = r_num, unit = rain_unit }))
       else
         is_wet = util.matches_list(r_raw, "true,wet,rain,raining,detected,on,yes")
       end
@@ -107,7 +107,24 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 5. Atmospheric Pressure (SmartThings expects kPa)
+  -- 5. Numeric Precipitation (with mm <-> in conversion)
+  if topic_matches_field(base, prefs.precipSubTopic, topic) then
+    local pr_raw = util.extract_value(payload, prefs.precipKey)
+    local pr_num = tonumber(pr_raw)
+    if pr_num ~= nil then
+      local src_unit = prefs.precipPayloadUnit or "mm"
+      local dst_unit = prefs.precipDisplayUnit or "mm"
+      if src_unit == "mm" and dst_unit == "in" then
+        pr_num = tonumber(string.format("%.2f", pr_num / 25.4))
+      elseif src_unit == "in" and dst_unit == "mm" then
+        pr_num = tonumber(string.format("%.1f", pr_num * 25.4))
+      end
+      device:emit_event(precip_cap.precipitation({ value = pr_num, unit = dst_unit }))
+    end
+  end
+
+
+  -- 6. Atmospheric Pressure (SmartThings expects kPa)
   if topic_matches_field(base, prefs.pressureSubTopic, topic) then
     local p_raw = util.extract_value(payload, prefs.pressureKey)
     local p_kpa = util.to_kpa(p_raw, prefs.pressureUnit or "hpa")
@@ -116,7 +133,7 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 6. Illuminance / Light (lux)
+  -- 7. Illuminance / Light (lux)
   if topic_matches_field(base, prefs.lightSubTopic, topic) then
     local l_raw = util.extract_value(payload, prefs.lightKey)
     local l_num = tonumber(l_raw)
@@ -129,7 +146,7 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 7. UV Index
+  -- 8. UV Index
   if topic_matches_field(base, prefs.uvSubTopic, topic) then
     local uv_raw = util.extract_value(payload, prefs.uvKey)
     local uv_num = tonumber(uv_raw)
@@ -138,7 +155,7 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 8. Indoor Temperature & Humidity (indoor component)
+  -- 9. Indoor Temperature & Humidity (indoor component)
   if device.profile.components.indoor then
     if topic_matches_field(base, prefs.indoorTempSubTopic, topic) then
       local it_raw = util.extract_value(payload, prefs.indoorTempKey)
@@ -157,7 +174,7 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 9. Battery (supports numeric 0-100% OR boolean battery_low flag)
+  -- 10. Battery (supports numeric 0-100% OR boolean battery_low flag)
   if topic_matches_field(base, prefs.batterySubTopic, topic) then
     local b_raw = util.extract_value(payload, prefs.batteryKey)
     if b_raw ~= nil then

@@ -7,7 +7,7 @@ components:
       - id: pizzaabout50657.status
         version: 1
     categories:
-      - name: Other
+      - name: Hub
 preferences:
   - title: "Broker IP / Hostname"
     name: broker

@@ -1,7 +1,7 @@
 {
-  "name": "Rainfall",
+  "name": "Precipitation",
   "attributes": {
-    "rainfall": {
+    "precipitation": {
       "schema": {
         "type": "object",
         "properties": {

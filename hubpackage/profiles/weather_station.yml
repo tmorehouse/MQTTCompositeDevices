@@ -11,7 +11,7 @@ components:
         version: 1
       - id: rainSensor
         version: 1
-      - id: pizzaabout50657.rainfall
+      - id: pizzaabout50657.precipitation
         version: 1
       - id: atmosphericPressureMeasurement
         version: 1
@@ -128,9 +128,35 @@ preferences:
     definition:
       stringType: text
       default: "rain"
-  - title: "Rain Amount Unit"
-    name: rainUnit
-    description: "Unit for numeric rainfall amount (mm or in)"
+  - title: "Precipitation Subscribe Topic"
+    name: precipSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Precipitation JSON Key"
+    name: precipKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "precipitation"
+  - title: "Precipitation Payload Unit"
+    name: precipPayloadUnit
+    description: "Unit reported in incoming MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        mm: "Millimeters (mm)"
+        in: "Inches (in)"
+      default: mm
+  - title: "Precipitation Display Unit"
+    name: precipDisplayUnit
+    description: "Unit displayed in SmartThings"
     required: true
     preferenceType: enumeration
     definition:

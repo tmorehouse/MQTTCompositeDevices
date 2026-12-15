@@ -11,7 +11,7 @@ components:
       - id: refresh
         version: 1
     categories:
-      - name: WaterSensor
+      - name: LeakSensor
 preferences:
   - title: "Subscribe Base Topic (Optional)"
     name: subTopicBase

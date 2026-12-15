@@ -9,7 +9,7 @@ components:
       - id: refresh
         version: 1
     categories:
-      - name: SecuritySystem
+      - name: SecurityPanel
   - id: armStay
     capabilities:
       - id: switch
