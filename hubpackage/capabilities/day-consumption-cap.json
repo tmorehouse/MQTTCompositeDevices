@@ -1,0 +1,24 @@
+{
+	"name": "This Day",
+	"attributes": {
+		"consumption": {
+			"schema": {
+				"type": "object",
+				"properties": {
+					"value": {
+						"type": "number"
+					},
+					"unit": {
+						"type": "string",
+						"enum": ["m3","ft3","yd3","L","gal","kWh","Wh","MWh"],
+						"default":"m3"
+					}
+				},
+				"additionalProperties": false,
+				"required": ["value"]
+			},
+			"enumCommands": []
+		}
+	},
+	"commands": {}
+}

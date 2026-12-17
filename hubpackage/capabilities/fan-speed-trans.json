@@ -1,0 +1,33 @@
+{
+  "tag": "en",
+  "label": "Fan Speed",
+  "attributes": {
+    "supportedFanSpeeds": {
+      "label": "Supported Fan Speeds",
+      "displayTemplate": "{{attribute}} of {{device.label}} was updated",
+      "i18n": {}
+    },
+    "fanSpeed": {
+      "label": "Fan Speed",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {
+        "value": {
+          "auto": { "label": "Auto" },
+          "silent": { "label": "Silent" },
+          "lowest": { "label": "Lowest" },
+          "low": { "label": "Low" },
+          "medium": { "label": "Medium" },
+          "high": { "label": "High" },
+          "turbo": { "label": "Turbo" },
+          "off": { "label": "Off" }
+        }
+      }
+    }
+  },
+  "commands": {
+    "setFanSpeed": {
+      "label": "Set Fan Speed",
+      "arguments": {}
+    }
+  }
+}

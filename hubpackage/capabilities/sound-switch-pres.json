@@ -1,0 +1,47 @@
+{
+  "detailView": [
+    {
+      "label": "Sound",
+      "displayType": "toggleSwitch",
+      "toggleSwitch": {
+        "command": {
+          "on": "on",
+          "off": "off"
+        },
+        "state": {
+          "value": "switch.value",
+          "on": "on",
+          "off": "off"
+        }
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Sound",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "on", "value": "On", "type": "active" },
+            { "key": "off", "value": "Off", "type": "inactive" }
+          ],
+          "value": "switch.value"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "label": "Sound",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "on", "value": "On", "type": "active" },
+            { "key": "off", "value": "Off", "type": "inactive" }
+          ],
+          "command": "setSwitch"
+        }
+      }
+    ]
+  }
+}

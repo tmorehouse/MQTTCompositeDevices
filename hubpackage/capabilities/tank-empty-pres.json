@@ -1,0 +1,30 @@
+{
+  "detailView": [
+    {
+      "label": "Tank Empty",
+      "displayType": "state",
+      "state": {
+        "label": "{{tankEmpty.value}}",
+        "alternatives": [
+          { "key": "ok", "value": "OK", "type": "inactive" },
+          { "key": "alert", "value": "Empty", "type": "active" }
+        ]
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Tank Empty",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "ok", "value": "OK", "type": "inactive" },
+            { "key": "alert", "value": "Empty", "type": "active" }
+          ],
+          "value": "tankEmpty.value"
+        }
+      }
+    ]
+  }
+}

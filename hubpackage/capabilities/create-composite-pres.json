@@ -11,29 +11,30 @@
             { "key": "security_panel", "value": "Security Panel" },
             { "key": "motion_multisensor", "value": "Motion Multi-Sensor" },
             { "key": "smoke_multisensor", "value": "Smoke Multi-Sensor" },
-            { "key": "contact_multisensor", "value": "Contact / Glass Multi-Sensor" },
-            { "key": "water_multisensor", "value": "Water / Leak Multi-Sensor" },
+            { "key": "contact_multisensor", "value": "Contact Multi-Sensor" },
+            { "key": "water_multisensor", "value": "Water Multi-Sensor" },
             { "key": "dehumidifier", "value": "Dehumidifier" },
+            { "key": "humidifier", "value": "Humidifier" },
             { "key": "ac_heatpump", "value": "AC / Heat Pump" },
             { "key": "weather_station", "value": "Weather Station" },
-            { "key": "clamped_dimmer", "value": "Clamped Dimmer / Slider" },
+            { "key": "clamped_dimmer", "value": "Clamped Dimmer" },
             { "key": "gas_meter", "value": "Gas Meter" }
           ]
         },
         "state": {
           "value": "createDevice.value",
-          "valueType": "string",
           "alternatives": [
             { "key": "select", "value": "Select Device Type..." },
             { "key": "security_panel", "value": "Security Panel" },
             { "key": "motion_multisensor", "value": "Motion Multi-Sensor" },
             { "key": "smoke_multisensor", "value": "Smoke Multi-Sensor" },
-            { "key": "contact_multisensor", "value": "Contact / Glass Multi-Sensor" },
-            { "key": "water_multisensor", "value": "Water / Leak Multi-Sensor" },
+            { "key": "contact_multisensor", "value": "Contact Multi-Sensor" },
+            { "key": "water_multisensor", "value": "Water Multi-Sensor" },
             { "key": "dehumidifier", "value": "Dehumidifier" },
+            { "key": "humidifier", "value": "Humidifier" },
             { "key": "ac_heatpump", "value": "AC / Heat Pump" },
             { "key": "weather_station", "value": "Weather Station" },
-            { "key": "clamped_dimmer", "value": "Clamped Dimmer / Slider" },
+            { "key": "clamped_dimmer", "value": "Clamped Dimmer" },
             { "key": "gas_meter", "value": "Gas Meter" }
           ]
         }

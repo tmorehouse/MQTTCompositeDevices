@@ -1,0 +1,43 @@
+{
+  "name": "Ambient Light",
+  "attributes": {
+    "color": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "setter": "setColor",
+      "enumCommands": []
+    },
+    "supportedColors": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "enumCommands": []
+    }
+  },
+  "commands": {
+    "setColor": {
+      "name": "setColor",
+      "arguments": [
+        {
+          "name": "value",
+          "optional": false,
+          "schema": { "type": "string" }
+        }
+      ]
+    }
+  }
+}

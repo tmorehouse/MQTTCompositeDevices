@@ -20,7 +20,7 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevi
   - **Temperature:** Automatic `°F` / `°C` conversion.
   - **Atmospheric Pressure:** Automatic `hPa` / `mbar`, `kPa`, and `inHg` conversion.
   - **Wind Speed:** Automatic `km/h`, `mph`, and `m/s` conversion.
-  - **Rainfall:** Binary rain detection (`Detected` / `Not detected`) paired with numeric rainfall accumulation (`mm` or `in`).
+  - **Rain & Precipitation:** Binary rain detection (`Detected` / `Not detected`) paired with independent numeric precipitation accumulation (`mm` or `in` with automatic unit conversion).
   - **Gas Meter:** Configurable scale multipliers (e.g., `0.01` for raw hundredths-of-a-unit meter pulses or `1` for pre-scaled readings) across `m³`, `kWh`, `ft³`, `yd³`, `L`, and `gal`.
   - **Illuminance / Solar Radiation:** Supports direct `lux` readings or automatic `W/m²` to `lux` conversion (`1 W/m² = 120 lux`) for solar irradiance feeds such as Open-Meteo.
 - **Modular Architecture:** Each composite device is self-contained in its own profile (`profiles/*.yml`) and Lua handler (`src/devices/*.lua`).
@@ -37,6 +37,7 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com/toddaustin07/MQTTDevi
 | **Water / Leak Multi-Sensor** | `mqtt-water-multi.v1` | Water (`wet`/`dry`), Temperature, Battery | PowerG flood/temperature sensors, leak probes, sump sensors |
 | **Smoke Multi-Sensor** | `mqtt-smoke-multi.v1` | Smoke (`detected`/`clear`), Temperature, Battery, plus **Alert Contact** child component | PowerG smoke/heat detectors, Zigbee/433MHz smoke sensors. Voice-assistant routine trigger support |
 | **Dehumidifier** | `mqtt-dehumidifier.v1` | Power, Mode, Target Humidity, Current Humidity, Ambient Temp, Fan Speed, **Bucket Full**, **Clean Filter** | Smart dehumidifiers, ESPHome appliances |
+| **Humidifier** | `mqtt-humidifier.v1` | Power, Mode (`Auto`, `Manual`, `Sleep`), Target Humidity (clamped), Current Humidity, Ambient Temp, Fan Speed (`Lowest`–`Turbo`), **Tank Empty**, **Status**, **Display**, **Sound**, **Ambient Light** (`Label=Value` color presets) | Smart humidifiers, Midea/OEM appliances, ESPHome humidifiers |
 | **AC / Heat Pump** | `mqtt-ac-heatpump.v1` | Power, Thermostat Mode, Heating/Cooling Setpoints, Indoor Temp & Humidity, Fan Speed, **Outdoor Temp**, **Vertical/Horizontal Swing**, **Eco**, **Boost** | Mini-splits, central heat pumps |
 | **Weather Station** | `mqtt-weather-station.v1` | **Outdoor** (Temp, Humidity, Wind Speed, Rain Sensor, Rainfall `mm`/`in`, Pressure, Lux, UV, Battery) + **Indoor** (Temp, Humidity) | `rtl_433` weather stations, Open-Meteo / local telemetry rollups |
 | **Gas Meter** | `mqtt-gas-meter.v1` | **Gas Meter** (Absolute Reading in `m³`/`kWh`), **Current Hour** (`m³`/`ft³`/`yd³`/`L`/`gal`), **Current Day** | `rtl_433` SCM/ERT utility meters, database rollups |
@@ -77,6 +78,7 @@ When linking SmartThings to **Google Home**, Google's cloud-to-cloud integration
 - **Weather Station:** Google Home imports **Outdoor** and **Indoor** temperature and humidity for voice queries, while **Wind Speed**, **Rain Sensor**, **Rainfall**, **Pressure**, **Illuminance**, and **UV Index** remain exclusive to the SmartThings app and SmartThings Routines.
 - **Wind Speed Units:** SmartThings' standard `windSpeed` capability only supports `m/s` or `mph`. Incoming `km/h`, `mph`, or `m/s` payloads are automatically converted to `m/s` for SmartThings compatibility.
 - **Gas Meter:** SmartThings' Google Home integration does not import `gasMeter` or custom consumption components; use SmartThings Routines and History graphs for utility monitoring and alerts.
+- **Humidifier:** Google Home imports **Power** (`On`/`Off`) and **Ambient Temperature** (`°C`/`°F`), while **Target Humidity**, **Current Humidity**, **Mode**, **Fan Speed**, **Tank Empty**, **Display**, **Sound**, and **Ambient Light** remain exclusive to the SmartThings app and SmartThings Routines. (If you want live `%` humidity in Google Home, pair it with a standalone humidity sensor.)
 
 ---
 
@@ -95,6 +97,7 @@ hubpackage/
         ├── clamped_dimmer.lua
         ├── dehumidifier.lua
         ├── gas_meter.lua
+        ├── humidifier.lua
         ├── multisensor.lua
         ├── security_panel.lua
         └── weather_station.lua

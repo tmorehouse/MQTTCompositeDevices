@@ -11,6 +11,7 @@
           "alternatives": [
             { "key": "auto", "value": "Auto", "type": "active" },
             { "key": "normal", "value": "Normal", "type": "active" },
+			{ "key": "lowest", "value": "Lowest", "type": "active" },
             { "key": "low", "value": "Low", "type": "active" },
             { "key": "medium", "value": "Medium", "type": "active" },
             { "key": "high", "value": "High", "type": "active" },
@@ -27,6 +28,7 @@
           "alternatives": [
             { "key": "auto", "value": "Auto", "type": "active" },
             { "key": "normal", "value": "Normal", "type": "active" },
+            { "key": "lowest", "value": "Lowest", "type": "active" },
             { "key": "low", "value": "Low", "type": "active" },
             { "key": "medium", "value": "Medium", "type": "active" },
             { "key": "high", "value": "High", "type": "active" },

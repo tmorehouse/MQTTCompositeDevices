@@ -1,0 +1,380 @@
+name: mqtt-humidifier.v1
+components:
+  - id: main
+    label: "Humidifier"
+    capabilities:
+      - id: switch
+        version: 1
+      - id: relativeHumidityMeasurement
+        version: 1
+      - id: temperatureMeasurement
+        version: 1
+      - id: pizzaabout50657.humidifierMode
+        version: 1
+      - id: pizzaabout50657.clampedslider
+        version: 1
+      - id: pizzaabout50657.fanspeed
+        version: 1
+      - id: pizzaabout50657.tankEmpty
+        version: 1
+      - id: pizzaabout50657.status
+        version: 1
+      - id: pizzaabout50657.display
+        version: 1
+      - id: pizzaabout50657.sound
+        version: 1
+      - id: pizzaabout50657.ambientLight
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: Humidifier
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix for subtopics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "Publish Base Topic (Optional)"
+    name: pubTopicBase
+    description: "Prefix for command topics (or //full/topic to override)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "device/xxxxx"
+  - title: "ON Command Payload"
+    name: onPayload
+    description: "Payload sent for ON (e.g. ON, 1, true)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "ON"
+  - title: "OFF Command Payload"
+    name: offPayload
+    description: "Payload sent for OFF (e.g. OFF, 0, false)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "OFF"
+  - title: "Power Subscribe Topic"
+    name: powerSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Power JSON Key"
+    name: powerKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "power"
+  - title: "Power Publish Topic"
+    name: powerPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "power/set"
+  - title: "Operating State Subscribe Topic"
+    name: opStateSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Operating State JSON Key"
+    name: opStateKey
+    description: "JSON key (e.g. operating_state; blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "operating_state"
+  - title: "Mode Subscribe Topic"
+    name: modeSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Mode JSON Key"
+    name: modeKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "mode"
+  - title: "Mode Publish Topic"
+    name: modePubTopic
+    description: "Subtopic or //full/topic (e.g. mode/set)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "mode/set"
+  - title: "Mode Payload Map (Optional)"
+    name: modePayloadMap
+    description: "Optional key=payload pairs (e.g. auto=auto,manual=manual,sleep=sleep)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Target Humidity Subscribe Topic"
+    name: targetSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Target Humidity JSON Key"
+    name: targetKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "target"
+  - title: "Target Humidity Publish Topic"
+    name: targetPubTopic
+    description: "Subtopic or //full/topic (e.g. target/set)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "target/set"
+  - title: "Target Humidity Min (%)"
+    name: targetMin
+    description: "Minimum allowed target humidity (default 20)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: 0
+      maximum: 100
+      default: 20
+  - title: "Target Humidity Max (%)"
+    name: targetMax
+    description: "Maximum allowed target humidity (default 80)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: 0
+      maximum: 100
+      default: 80
+  - title: "Target Humidity Step (%)"
+    name: targetStep
+    description: "Slider step increment (default 1)"
+    required: true
+    preferenceType: integer
+    definition:
+      minimum: 1
+      maximum: 25
+      default: 1
+  - title: "Supported Fan Speeds"
+    name: supportedFanSpeeds
+    description: "Comma-separated (lowest, low, medium, high, auto, off)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "lowest,low,medium,high"
+  - title: "Fan Speed Subscribe Topic"
+    name: fanSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Fan Speed JSON Key"
+    name: fanKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "fan_speed"
+  - title: "Fan Speed Publish Topic"
+    name: fanPubTopic
+    description: "Subtopic or //full/topic (e.g. fan/set)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "fan/set"
+  - title: "Fan Payload Map (Optional)"
+    name: fanPayloadMap
+    description: "Optional key=payload pairs (e.g. 1=lowest,2=low,3=medium,4=high)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Humidity Subscribe Topic"
+    name: humiditySubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Humidity JSON Key"
+    name: humidityKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "humidity"
+  - title: "Temperature Subscribe Topic"
+    name: tempSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Temperature JSON Key"
+    name: tempKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "temperature"
+  - title: "Temperature Unit"
+    name: tempUnit
+    description: "Unit reported in MQTT payload"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        C: "Celsius (C)"
+        F: "Fahrenheit (F)"
+      default: C
+  - title: "Water Tank Alert Subscribe Topic"
+    name: tankSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Water Tank Alert JSON Key"
+    name: tankKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "tank_empty"
+  - title: "Display Subscribe Topic"
+    name: displaySubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Display JSON Key"
+    name: displayKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "display"
+  - title: "Display Publish Topic"
+    name: displayPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "display/set"
+  - title: "Sound Subscribe Topic"
+    name: soundSubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Sound JSON Key"
+    name: soundKey
+    description: "JSON key (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "sound"
+  - title: "Sound Publish Topic"
+    name: soundPubTopic
+    description: "Subtopic or //full/topic (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "sound/set"
+  - title: "Ambient Light Subscribe Topic"
+    name: ambientSubTopic
+    description: "Subtopic or //full/topic for ambient light state"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Ambient Light Publish Topic"
+    name: ambientPubTopic
+    description: "Subtopic or //full/topic for ambient light commands"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Ambient Light JSON Key (Optional)"
+    name: ambientKey
+    description: "Dot-notation JSON path (leave blank for plain text)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Ambient Light Colors"
+    name: ambientColors
+    description: "Comma-separated Label or Label=Value pairs (e.g. Off=off,Red=red)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "Off=off,None=none,Red=red,Orange=orange,Yellow=yellow,Green=green,Cyan=cyan,Blue=blue,Purple=purple"
+  - title: "Publish QoS"
+    name: qos
+    description: "Quality of Service (0, 1, or 2)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        "0": "0 - At most once"
+        "1": "1 - At least once"
+        "2": "2 - Exactly once"
+      default: "1"
+metadata:
+  deviceType: Humidifier
+  ocfDeviceType: oic.d.humidifier
+  deviceTypeId: Humidifier

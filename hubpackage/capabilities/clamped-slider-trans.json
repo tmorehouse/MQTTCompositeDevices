@@ -1,0 +1,17 @@
+{
+  "tag": "en",
+  "label": "Target",
+  "attributes": {
+    "sliderValue": {
+      "label": "Target",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {}
+    }
+  },
+  "commands": {
+    "setSliderValue": {
+      "label": "Set Target",
+      "arguments": {}
+    }
+  }
+}

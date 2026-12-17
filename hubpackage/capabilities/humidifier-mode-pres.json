@@ -1,0 +1,56 @@
+{
+  "detailView": [
+    {
+      "label": "Mode",
+      "displayType": "list",
+      "list": {
+        "command": {
+          "name": "setMode",
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "sleep", "value": "Sleep" }
+          ]
+        },
+        "state": {
+          "value": "mode.value",
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "sleep", "value": "Sleep" }
+          ]
+        }
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Humidifier Mode",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "sleep", "value": "Sleep" }
+          ],
+          "value": "mode.value"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "label": "Set Humidifier Mode",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "manual", "value": "Manual" },
+            { "key": "sleep", "value": "Sleep" }
+          ],
+          "command": "setMode"
+        }
+      }
+    ]
+  }
+}

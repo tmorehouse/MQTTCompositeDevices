@@ -1,0 +1,119 @@
+{
+  "detailView": [
+    {
+      "label": "Ambient Light",
+      "displayType": "list",
+      "list": {
+        "command": {
+          "name": "setColor",
+          "argumentType": "string",
+          "supportedValues": "supportedColors.value",
+          "alternatives": [
+            { "key": "Off", "value": "Off", "type": "inactive" },
+            { "key": "None", "value": "None", "type": "inactive" },
+            { "key": "White", "value": "White", "type": "active" },
+            { "key": "Warm White", "value": "Warm White", "type": "active" },
+            { "key": "Cool White", "value": "Cool White", "type": "active" },
+            { "key": "Red", "value": "Red", "type": "active" },
+            { "key": "Orange", "value": "Orange", "type": "active" },
+            { "key": "Yellow", "value": "Yellow", "type": "active" },
+            { "key": "Green", "value": "Green", "type": "active" },
+            { "key": "Cyan", "value": "Cyan", "type": "active" },
+            { "key": "Teal", "value": "Teal", "type": "active" },
+            { "key": "Blue", "value": "Blue", "type": "active" },
+            { "key": "Purple", "value": "Purple", "type": "active" },
+            { "key": "Violet", "value": "Violet", "type": "active" },
+            { "key": "Magenta", "value": "Magenta", "type": "active" },
+            { "key": "Pink", "value": "Pink", "type": "active" },
+            { "key": "Rainbow", "value": "Rainbow", "type": "active" },
+            { "key": "Auto", "value": "Auto", "type": "active" }
+          ]
+        },
+        "state": {
+          "value": "color.value",
+          "valueType": "string",
+          "alternatives": [
+            { "key": "Off", "value": "Off", "type": "inactive" },
+            { "key": "None", "value": "None", "type": "inactive" },
+            { "key": "White", "value": "White", "type": "active" },
+            { "key": "Warm White", "value": "Warm White", "type": "active" },
+            { "key": "Cool White", "value": "Cool White", "type": "active" },
+            { "key": "Red", "value": "Red", "type": "active" },
+            { "key": "Orange", "value": "Orange", "type": "active" },
+            { "key": "Yellow", "value": "Yellow", "type": "active" },
+            { "key": "Green", "value": "Green", "type": "active" },
+            { "key": "Cyan", "value": "Cyan", "type": "active" },
+            { "key": "Teal", "value": "Teal", "type": "active" },
+            { "key": "Blue", "value": "Blue", "type": "active" },
+            { "key": "Purple", "value": "Purple", "type": "active" },
+            { "key": "Violet", "value": "Violet", "type": "active" },
+            { "key": "Magenta", "value": "Magenta", "type": "active" },
+            { "key": "Pink", "value": "Pink", "type": "active" },
+            { "key": "Rainbow", "value": "Rainbow", "type": "active" },
+            { "key": "Auto", "value": "Auto", "type": "active" }
+          ]
+        }
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Ambient Light",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "Off", "value": "Off", "type": "inactive" },
+            { "key": "None", "value": "None", "type": "inactive" },
+            { "key": "White", "value": "White", "type": "active" },
+            { "key": "Warm White", "value": "Warm White", "type": "active" },
+            { "key": "Cool White", "value": "Cool White", "type": "active" },
+            { "key": "Red", "value": "Red", "type": "active" },
+            { "key": "Orange", "value": "Orange", "type": "active" },
+            { "key": "Yellow", "value": "Yellow", "type": "active" },
+            { "key": "Green", "value": "Green", "type": "active" },
+            { "key": "Cyan", "value": "Cyan", "type": "active" },
+            { "key": "Teal", "value": "Teal", "type": "active" },
+            { "key": "Blue", "value": "Blue", "type": "active" },
+            { "key": "Purple", "value": "Purple", "type": "active" },
+            { "key": "Violet", "value": "Violet", "type": "active" },
+            { "key": "Magenta", "value": "Magenta", "type": "active" },
+            { "key": "Pink", "value": "Pink", "type": "active" },
+            { "key": "Rainbow", "value": "Rainbow", "type": "active" },
+            { "key": "Auto", "value": "Auto", "type": "active" }
+          ],
+          "value": "color.value"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "label": "Set Ambient Light",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "Off", "value": "Off", "type": "inactive" },
+            { "key": "None", "value": "None", "type": "inactive" },
+            { "key": "White", "value": "White", "type": "active" },
+            { "key": "Warm White", "value": "Warm White", "type": "active" },
+            { "key": "Cool White", "value": "Cool White", "type": "active" },
+            { "key": "Red", "value": "Red", "type": "active" },
+            { "key": "Orange", "value": "Orange", "type": "active" },
+            { "key": "Yellow", "value": "Yellow", "type": "active" },
+            { "key": "Green", "value": "Green", "type": "active" },
+            { "key": "Cyan", "value": "Cyan", "type": "active" },
+            { "key": "Teal", "value": "Teal", "type": "active" },
+            { "key": "Blue", "value": "Blue", "type": "active" },
+            { "key": "Purple", "value": "Purple", "type": "active" },
+            { "key": "Violet", "value": "Violet", "type": "active" },
+            { "key": "Magenta", "value": "Magenta", "type": "active" },
+            { "key": "Pink", "value": "Pink", "type": "active" },
+            { "key": "Rainbow", "value": "Rainbow", "type": "active" },
+            { "key": "Auto", "value": "Auto", "type": "active" }
+          ],
+          "command": "setColor"
+        }
+      }
+    ]
+  }
+}

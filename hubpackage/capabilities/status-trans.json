@@ -1,0 +1,12 @@
+{
+  "tag": "en",
+  "label": "Status",
+  "attributes": {
+    "status": {
+      "label": "Status",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {}
+    }
+  },
+  "commands": {}
+}

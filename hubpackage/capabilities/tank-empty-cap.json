@@ -1,12 +1,11 @@
 {
-  "name": "Gas Consumption",
+  "name": "Tank Empty",
   "attributes": {
-    "consumption": {
+    "tankEmpty": {
       "schema": {
         "type": "object",
         "properties": {
-          "value": { "type": "number" },
-          "unit": { "type": "string", "enum": [ "m3", "ft3", "yd3", "L", "gal" ], "default": "m3" }
+          "value": { "type": "string", "enum": [ "ok", "alert" ] }
         },
         "additionalProperties": false,
         "required": [ "value" ]

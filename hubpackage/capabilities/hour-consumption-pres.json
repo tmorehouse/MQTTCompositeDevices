@@ -1,11 +1,10 @@
 {
   "detailView": [
     {
-      "label": "Consumption",
+      "label": "This Hour",
       "displayType": "state",
       "state": {
         "label": "{{consumption.value}} {{consumption.unit}}",
-        "unit": "consumption.unit",
         "alternatives": []
       }
     }
@@ -13,7 +12,7 @@
   "automation": {
     "conditions": [
       {
-        "label": "Consumption",
+        "label": "This Hour",
         "displayType": "numberField",
         "numberField": {
           "value": "consumption.value",

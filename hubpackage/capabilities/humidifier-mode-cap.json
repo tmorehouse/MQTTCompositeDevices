@@ -1,0 +1,29 @@
+{
+  "name": "Humidifier Mode",
+  "attributes": {
+    "mode": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string", "enum": [ "auto", "manual", "sleep" ] }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "setter": "setMode",
+      "enumCommands": []
+    }
+  },
+  "commands": {
+    "setMode": {
+      "name": "setMode",
+      "arguments": [
+        {
+          "name": "value",
+          "optional": false,
+          "schema": { "type": "string", "enum": [ "auto", "manual", "sleep" ] }
+        }
+      ]
+    }
+  }
+}

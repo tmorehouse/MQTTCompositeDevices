@@ -9,6 +9,7 @@ local security_panel = require "devices.security_panel"
 local multisensor = require "devices.multisensor"
 local weather_station = require "devices.weather_station"
 local dehumidifier = require "devices.dehumidifier"
+local humidifier = require "devices.humidifier"
 local ac_heatpump = require "devices.ac_heatpump"
 local clamped_dimmer = require "devices.clamped_dimmer"
 local gas_meter = require "devices.gas_meter"
@@ -24,6 +25,7 @@ local PROFILE_MAP = {
   contact_multisensor = { profile = "mqtt-contact-multi.v1", label = "MQTT Contact Multi-Sensor" },
   water_multisensor = { profile = "mqtt-water-multi.v1", label = "MQTT Water Multi-Sensor" },
   dehumidifier = { profile = "mqtt-dehumidifier.v1", label = "MQTT Dehumidifier" },
+  humidifier = { profile = "mqtt-humidifier.v1", label = "MQTT Humidifier" },
   ac_heatpump = { profile = "mqtt-ac-heatpump.v1", label = "MQTT AC / Heat Pump" },
   weather_station = { profile = "mqtt-weather-station.v1", label = "MQTT Weather Station" },
   clamped_dimmer = { profile = "mqtt-clamped-dimmer.v1", label = "MQTT Clamped Dimmer" },
@@ -37,6 +39,7 @@ local HANDLER_BY_PROFILE = {
   ["mqtt-contact-multi.v1"] = multisensor,
   ["mqtt-water-multi.v1"] = multisensor,
   ["mqtt-dehumidifier.v1"] = dehumidifier,
+  ["mqtt-humidifier.v1"] = humidifier,
   ["mqtt-ac-heatpump.v1"] = ac_heatpump,
   ["mqtt-weather-station.v1"] = weather_station,
   ["mqtt-clamped-dimmer.v1"] = clamped_dimmer,
@@ -235,6 +238,7 @@ local function discovery_handler(driver, opts, should_continue)
 end
 
 local function device_added(driver, device)
+  device:online()
   if device.device_network_id == "mqtt-composite-creator" then
     creator_device = device
     device:emit_event(create_cap.createDevice("select"))
@@ -247,6 +251,7 @@ local function device_added(driver, device)
 end
 
 local function device_init(driver, device)
+  device:online()
   if device.device_network_id == "mqtt-composite-creator" then
     creator_device = device
     device:emit_event(create_cap.createDevice("select"))
@@ -265,6 +270,8 @@ local function device_info_changed(driver, device, event, args)
       ac_heatpump.configure_modes(device)
     elseif pname == "mqtt-dehumidifier.v1" then
       dehumidifier.configure_modes(device)
+    elseif pname == "mqtt-humidifier.v1" then
+      humidifier.configure_modes(device)
     end
     subscribe_all_devices(driver)
   end
@@ -282,6 +289,9 @@ end
 
 local function handle_create_device(driver, device, command)
   local choice = command.args and command.args.value
+  if choice then
+    device:emit_event(create_cap.createDevice(choice))
+  end
   driver:call_with_delay(1, function()
     device:emit_event(create_cap.createDevice("select"))
   end)
@@ -300,6 +310,7 @@ local function handle_create_device(driver, device, command)
     vendor_provided_label = spec.label
   })
 end
+
 
 local function handle_refresh(driver, device, command)
   if device.device_network_id == "mqtt-composite-creator" then
@@ -382,11 +393,30 @@ local driver = Driver("mqtt-composite-devices", {
     [capabilities["pizzaabout50657.target"].ID] = {
       setTargetValue = generic_command_handler
     },
+    [capabilities["pizzaabout50657.clampedslider"].ID] = {
+      setSliderValue = generic_command_handler
+    },
     [capabilities["pizzaabout50657.modeselector"].ID] = {
       setMode = generic_command_handler
     },
     [capabilities["pizzaabout50657.dehumidifierMode"].ID] = {
       setMode = generic_command_handler
+    },
+    [capabilities["pizzaabout50657.humidifierMode"].ID] = {
+      setMode = generic_command_handler
+    },
+    [capabilities["pizzaabout50657.display"].ID] = {
+      on = generic_command_handler,
+      off = generic_command_handler,
+      setSwitch = generic_command_handler
+    },
+    [capabilities["pizzaabout50657.sound"].ID] = {
+      on = generic_command_handler,
+      off = generic_command_handler,
+      setSwitch = generic_command_handler
+    },
+    [capabilities["pizzaabout50657.ambientLight"].ID] = {
+      setColor = generic_command_handler
     },
     [capabilities["pizzaabout50657.fanspeed"].ID] = {
       setFanSpeed = generic_command_handler
