@@ -228,6 +228,7 @@ local function connect_mqtt(driver)
   end
 
   creator_device:emit_event(status_cap.status("Connecting to " .. host .. "..."))
+
   mqtt_client = mqtt.new({
     host = host,
     port = port,
@@ -260,7 +261,7 @@ end
 
 local function mqtt_publish(driver, topic, payload, retain, qos)
   if mqtt_client and mqtt_client.connected then
-    log.info(string.format("MQTT TX [%s] (QoS %s): %s", tostring(topic), tostring(qos or 1), tostring(payload)))
+    log.info(string.format("MQTT TX [%s] (QoS %s): %s", tostring(topic), tostring(qos or 0), tostring(payload)))
     return mqtt_client:publish(topic, payload, retain, qos)
   end
   log.warn("Cannot publish, MQTT not connected")
