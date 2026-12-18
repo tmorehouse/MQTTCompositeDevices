@@ -1,0 +1,21 @@
+{
+  "tag": "en",
+  "label": "Create Composite Device",
+  "attributes": {
+    "createDevice": {
+      "label": "Create Composite Device",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {}
+    }
+  },
+  "commands": {
+    "setCreateDevice": {
+      "label": "Create Composite Device",
+      "arguments": {
+        "value": {
+          "label": "Device Type"
+        }
+      }
+    }
+  }
+}

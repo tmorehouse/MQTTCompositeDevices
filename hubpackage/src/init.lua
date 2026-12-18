@@ -5,50 +5,79 @@ local log = require "log"
 local mqtt = require "mqtt"
 local util = require "util"
 
-local security_panel = require "devices.security_panel"
-local multisensor = require "devices.multisensor"
-local weather_station = require "devices.weather_station"
-local dehumidifier = require "devices.dehumidifier"
-local humidifier = require "devices.humidifier"
-local ac_heatpump = require "devices.ac_heatpump"
-local clamped_dimmer = require "devices.clamped_dimmer"
-local gas_meter = require "devices.gas_meter"
-
 local create_cap = capabilities["pizzaabout50657.createcomposite"]
 local status_cap = capabilities["pizzaabout50657.status"]
 local refresh_cap = capabilities["pizzaabout50657.refresh"]
 
+local multisensor = require "devices.multisensor"
+
 local PROFILE_MAP = {
-  security_panel = { profile = "mqtt-security-panel.v1", label = "MQTT Security Panel" },
-  motion_multisensor = { profile = "mqtt-motion-multi.v1", label = "MQTT Motion Multi-Sensor" },
-  smoke_multisensor = { profile = "mqtt-smoke-multi.v1", label = "MQTT Smoke Multi-Sensor" },
-  contact_multisensor = { profile = "mqtt-contact-multi.v1", label = "MQTT Contact Multi-Sensor" },
-  water_multisensor = { profile = "mqtt-water-multi.v1", label = "MQTT Water Multi-Sensor" },
-  dehumidifier = { profile = "mqtt-dehumidifier.v1", label = "MQTT Dehumidifier" },
-  humidifier = { profile = "mqtt-humidifier.v1", label = "MQTT Humidifier" },
-  ac_heatpump = { profile = "mqtt-ac-heatpump.v1", label = "MQTT AC / Heat Pump" },
-  weather_station = { profile = "mqtt-weather-station.v1", label = "MQTT Weather Station" },
-  clamped_dimmer = { profile = "mqtt-clamped-dimmer.v1", label = "MQTT Clamped Dimmer" },
-  gas_meter = { profile = "mqtt-gas-meter.v1", label = "MQTT Gas Meter" }
+  security_panel = { 
+    profile = "mqtt-security-panel.v1", 
+    label = "MQTT Security Panel",
+    handler = require "devices.security_panel"
+  },
+  motion_multisensor = {
+    profile = "mqtt-motion-multi.v1",
+    label = "MQTT Motion Multi-Sensor",
+    handler = multisensor
+  },
+  smoke_multisensor = {
+    profile = "mqtt-smoke-multi.v1",
+    label = "MQTT Smoke Multi-Sensor",
+    handler = multisensor
+  },
+  contact_multisensor = {
+    profile = "mqtt-contact-multi.v1",
+    label = "MQTT Contact Multi-Sensor",
+    handler = multisensor
+  },
+  water_multisensor = {
+    profile = "mqtt-water-multi.v1",
+    label = "MQTT Water Multi-Sensor",
+    handler = multisensor
+  },
+  dehumidifier = {
+    profile = "mqtt-dehumidifier.v1",
+    label = "MQTT Dehumidifier",
+    handler = require "devices.dehumidifier"
+  },
+  humidifier = {
+    profile = "mqtt-humidifier.v1",
+    label = "MQTT Humidifier",
+    handler = require "devices.humidifier"
+  },
+  ac_heatpump = {
+    profile = "mqtt-ac-heatpump.v1",
+    label = "MQTT AC / Heat Pump",
+    handler = require "devices.ac_heatpump"
+  },
+  weather_station = {
+    profile = "mqtt-weather-station.v1",
+    label = "MQTT Weather Station",
+    handler = require "devices.weather_station"
+  },
+  clamped_dimmer  = {
+    profile = "mqtt-clamped-dimmer.v1",
+    label = "MQTT Clamped Dimmer",
+    handler = require "devices.clamped_dimmer"
+  },
+  gas_meter  = {
+    profile = "mqtt-gas-meter.v1",
+    label = "MQTT Gas Meter",
+    handler = require "devices.gas_meter"
+  }
 }
 
-local HANDLER_BY_PROFILE = {
-  ["mqtt-security-panel.v1"] = security_panel,
-  ["mqtt-motion-multi.v1"] = multisensor,
-  ["mqtt-smoke-multi.v1"] = multisensor,
-  ["mqtt-contact-multi.v1"] = multisensor,
-  ["mqtt-water-multi.v1"] = multisensor,
-  ["mqtt-dehumidifier.v1"] = dehumidifier,
-  ["mqtt-humidifier.v1"] = humidifier,
-  ["mqtt-ac-heatpump.v1"] = ac_heatpump,
-  ["mqtt-weather-station.v1"] = weather_station,
-  ["mqtt-clamped-dimmer.v1"] = clamped_dimmer,
-  ["mqtt-gas-meter.v1"] = gas_meter
-}
+local HANDLER_BY_PROFILE = {}
+for _, spec in pairs(PROFILE_MAP) do
+  HANDLER_BY_PROFILE[spec.profile] = spec.handler
+end
 
 local mqtt_client = nil
 local registered_sock = nil
 local creator_device = nil
+local status_reset_timer = nil
 local reconnecting = false
 
 local function topic_matches(sub, topic)
@@ -126,7 +155,21 @@ local function subscribe_all_devices(driver)
     end
   end
   if creator_device then
-    creator_device:emit_event(status_cap.status(string.format("Connected (%d devices)", count)))
+    if status_reset_timer then
+      driver:cancel_timer(status_reset_timer)
+      status_reset_timer = nil
+    end
+    local last_created = creator_device:get_field("last_created_label")
+    if last_created then
+      creator_device:set_field("last_created_label", nil)
+      creator_device:emit_event(status_cap.status(string.format("Created %s", last_created)))
+      status_reset_timer = driver:call_with_delay(5, function()
+        status_reset_timer = nil
+        subscribe_all_devices(driver)
+      end)
+    else
+      creator_device:emit_event(status_cap.status(string.format("Connected (%d devices)", count)))
+    end
   end
 end
 
@@ -294,6 +337,13 @@ local function handle_create_device(driver, device, command)
   local spec = PROFILE_MAP[choice]
   if not spec then return end
 
+  if status_reset_timer then
+    driver:cancel_timer(status_reset_timer)
+    status_reset_timer = nil
+  end
+  device:set_field("last_created_label", spec.label)
+  device:emit_event(status_cap.status("Creating " .. spec.label .. "..."))
+
   local dni = string.format("mqtt-comp-%s-%d", choice, os.time())
   log.info("Spawning composite device: " .. spec.label .. " (" .. dni .. ")")
   driver:try_create_device({
@@ -352,15 +402,9 @@ local function generic_command_handler(driver, device, command)
 end
 
 local cap_handlers = {
-  [create_cap.ID] = {
-    setCreateDevice = handle_create_device
-  },
-  [refresh_cap.ID] = {
-    refresh = handle_refresh
-  },
-  [capabilities.refresh.ID] = {
-    refresh = handle_refresh
-  }
+  [create_cap.ID] = { setCreateDevice = handle_create_device },
+  [refresh_cap.ID] = { refresh = handle_refresh },
+  [capabilities.refresh.ID] = { refresh = handle_refresh }
 }
 
 for _, mod in pairs(HANDLER_BY_PROFILE) do
@@ -384,79 +428,6 @@ local driver = Driver("mqtt-composite-devices", {
   },
   capability_handlers = cap_handlers
 })
-
---local driver = Driver("mqtt-composite-devices", {
---  discovery = discovery_handler,
---  lifecycle_handlers = {
---    added = device_added,
---    init = device_init,
---    infoChanged = device_info_changed,
---    removed = device_removed
---  },
---  capability_handlers = {
---    [create_cap.ID] = {
---      setCreateDevice = handle_create_device
---    },
---    [refresh_cap.ID] = {
---      refresh = handle_refresh
---    },
---    [capabilities.refresh.ID] = {
---      refresh = handle_refresh
---    },
---    [capabilities.switch.ID] = {
---      on = generic_command_handler,
---      off = generic_command_handler
---    },
---    [capabilities.securitySystem.ID] = {
---      armStay = generic_command_handler,
---      armAway = generic_command_handler,
---      disarm = generic_command_handler
---    },
---    [capabilities.switchLevel.ID] = {
---      setLevel = generic_command_handler
---    },
---    [capabilities.thermostatMode.ID] = {
---      setThermostatMode = generic_command_handler
---    },
---    [capabilities.thermostatCoolingSetpoint.ID] = {
---      setCoolingSetpoint = generic_command_handler
---    },
---    [capabilities.thermostatHeatingSetpoint.ID] = {
---      setHeatingSetpoint = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.target"].ID] = {
---      setTargetValue = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.clampedslider"].ID] = {
---      setSliderValue = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.modeselector"].ID] = {
---      setMode = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.dehumidifierMode"].ID] = {
---      setMode = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.humidifierMode"].ID] = {
---      setMode = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.display"].ID] = {
---      on = generic_command_handler,
---      off = generic_command_handler,
---      setSwitch = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.sound"].ID] = {
---      on = generic_command_handler,
---      off = generic_command_handler,
---      setSwitch = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.ambientLight"].ID] = {
---      setColor = generic_command_handler
---    },
---    [capabilities["pizzaabout50657.fanspeed"].ID] = {
---      setFanSpeed = generic_command_handler
---    }
---  }
---})
 
 driver.connect_mqtt = connect_mqtt
 driver.mqtt_publish = mqtt_publish
