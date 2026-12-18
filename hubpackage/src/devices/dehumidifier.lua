@@ -9,6 +9,13 @@ local filter_cap = capabilities["pizzaabout50657.cleanFilter"]
 
 local handler = {}
 
+handler.capabilities = {
+  [capabilities.switch.ID] = { "on", "off" },
+  [target_cap.ID] = { "setTargetValue" },
+  [mode_cap.ID] = { "setMode" },
+  [fan_cap.ID] = { "setFanSpeed" }
+}
+
 local function is_truthy(val)
   return util.matches_list(val, "on,true,1,yes,active,open,detected")
 end

@@ -1,0 +1,12 @@
+{
+  "tag": "en",
+  "label": "This Day",
+  "attributes": {
+    "dayConsumption": {
+      "label": "This Day",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {}
+    }
+  },
+  "commands": {}
+}

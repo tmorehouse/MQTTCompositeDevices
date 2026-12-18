@@ -1,37 +1,42 @@
 name: mqtt-security-panel.v1
 components:
   - id: main
+    label: "Security Panel"
     capabilities:
-      - id: switch
+      - id: securitySystem
         version: 1
-      - id: pizzaabout50657.modeselector
+      - id: pizzaabout50657.status
+        version: 1
+      - id: pizzaabout50657.bypassOpenZones
+        version: 1
+      - id: powerSource
+        version: 1
+      - id: battery
+        version: 1
+      - id: tamperAlert
         version: 1
       - id: refresh
         version: 1
     categories:
       - name: SecurityPanel
-  - id: armStay
-    capabilities:
-      - id: switch
-        version: 1
-    categories:
-      - name: Switch
-  - id: armAway
-    capabilities:
-      - id: switch
-        version: 1
-    categories:
-      - name: Switch
 preferences:
   - title: "Subscribe Base Topic (Optional)"
     name: subTopicBase
-    description: "Prefix for subtopic (or //full/topic to override)"
+    description: "Prefix prepended to relative subscribe subtopics"
     required: false
     preferenceType: string
     definition:
       stringType: text
       default: "qolsys/v1/iq_panel/partition"
-  - title: "State Subscribe Topic"
+  - title: "Publish Base Topic (Optional)"
+    name: pubTopicBase
+    description: "Prefix prepended to relative publish subtopics"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "qolsys/v1/iq_panel/partition"
+  - title: "Partition Subscribe Topic"
     name: subTopic
     description: "Subtopic or //full/topic (e.g. 0)"
     required: true
@@ -47,6 +52,14 @@ preferences:
     definition:
       stringType: text
       default: "state.status"
+  - title: "Alarm State JSON Key (Optional)"
+    name: alarmKey
+    description: "Dot-notation JSON path for alarm state (e.g. state.alarm_state)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state.alarm_state"
   - title: "Armed Stay Values"
     name: stayValues
     description: "Comma-separated MQTT values for Armed Stay"
@@ -79,22 +92,94 @@ preferences:
     definition:
       stringType: text
       default: "disarm"
-  - title: "Publish Base Topic (Optional)"
-    name: pubTopicBase
-    description: "Prefix for command topic (or //full/topic to override)"
+  - title: "Panel Settings Topic (Optional)"
+    name: settingsSubTopic
+    description: "Subtopic or //full/topic for AC, battery, tamper"
     required: false
     preferenceType: string
     definition:
       stringType: text
-      default: "qolsys/v1/iq_panel/partition"
+      default: "//qolsys/v1/iq_panel/panel/settings"
+  - title: "AC Power JSON Key (Optional)"
+    name: acKey
+    description: "Dot-notation JSON path for AC power (e.g. ac_status)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "ac_status"
+  - title: "AC Mains / OK Values"
+    name: acMainsValues
+    description: "Comma-separated MQTT values for AC Mains power"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "ON,on,mains,ac,ok,okay,1,true"
+  - title: "AC Fail / Battery Values"
+    name: acFailValues
+    description: "Comma-separated MQTT values for AC power loss"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "OFF,off,fail,failed,battery,loss,lost,0,false"
+  - title: "Battery JSON Key (Optional)"
+    name: batteryKey
+    description: "Dot-notation JSON path for battery status (e.g. battery_status)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "battery_status"
+  - title: "Battery OK / Normal Values"
+    name: batteryOkValues
+    description: "Comma-separated MQTT values for OK/Normal battery"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "ok,okay,normal,good,full,1,false"
+  - title: "Battery Low / Fault Values"
+    name: batteryLowValues
+    description: "Comma-separated MQTT values for Low/Fault battery"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "low,fail,failed,fault,bad,alert,true,yes,active"
+  - title: "Tamper JSON Key (Optional)"
+    name: tamperKey
+    description: "Dot-notation JSON path for tamper state (e.g. panel_tamper_state)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "panel_tamper_state"
+  - title: "Tamper Detected Values"
+    name: tamperDetectedValues
+    description: "Comma-separated MQTT values for Tamper Detected"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "open,alarm,tamper,tampered,detected,ON,1,true"
+  - title: "Tamper Clear Values"
+    name: tamperClearValues
+    description: "Comma-separated MQTT values for Tamper Clear"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "closed,clear,normal,ok,okay,OFF,0,false"
   - title: "Command Publish Topic"
     name: pubTopic
-    description: "Subtopic or //full/topic (e.g. 0/set)"
+    description: "Subtopic or //full/topic (e.g. 0/command)"
     required: false
     preferenceType: string
     definition:
       stringType: text
-      default: "0/set"
+      default: "0/command"
   - title: "Arm Stay Command Payload"
     name: cmdArmStay
     description: "Payload published for Arm Stay (blank to disable)"
@@ -102,7 +187,7 @@ preferences:
     preferenceType: string
     definition:
       stringType: text
-      default: "{\"command\":\"ARM_STAY\"}"
+      default: '{"command":"ARM_STAY","partition_id":"0","response_topic":"qolsys/v1/iq_panel/partition/0/response"}'
   - title: "Arm Away Command Payload"
     name: cmdArmAway
     description: "Payload published for Arm Away (blank to disable)"
@@ -110,7 +195,23 @@ preferences:
     preferenceType: string
     definition:
       stringType: text
-      default: "{\"command\":\"ARM_AWAY\"}"
+      default: '{"command":"ARM_AWAY","partition_id":"0","response_topic":"qolsys/v1/iq_panel/partition/0/response"}'
+  - title: "Bypass Arm Stay Payload"
+    name: cmdBypassArmStay
+    description: "Payload for Arm Stay when Bypass Open Zones is On (optional)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: '{"command":"ARM_STAY","partition_id":"0","force_arm":true,"response_topic":"qolsys/v1/iq_panel/partition/0/response"}'
+  - title: "Bypass Arm Away Payload"
+    name: cmdBypassArmAway
+    description: "Payload for Arm Away when Bypass Open Zones is On (optional)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: '{"command":"ARM_AWAY","partition_id":"0","force_arm":true,"response_topic":"qolsys/v1/iq_panel/partition/0/response"}'
   - title: "Disarm Command Payload"
     name: cmdDisarm
     description: "Payload published for Disarm (blank to disable)"
@@ -119,6 +220,38 @@ preferences:
     definition:
       stringType: text
       default: ""
+  - title: "Command Response Topic"
+    name: responseSubTopic
+    description: "Subtopic or //full/topic for command response (optional)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "//qolsys/v1/iq_panel/partition/0/response"
+  - title: "Response Success JSON Key"
+    name: responseSuccessKey
+    description: "Dot-notation JSON path for success flag (e.g. success)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "success"
+  - title: "Response Success Values"
+    name: responseSuccessValues
+    description: "Comma-separated MQTT values indicating command success"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "true,1,on,yes,ok,okay,success"
+  - title: "Response Error JSON Key"
+    name: responseErrorKey
+    description: "Dot-notation JSON path for error text (e.g. error)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "error"
   - title: "Publish QoS"
     name: qos
     description: "Quality of Service (0, 1, or 2)"
@@ -129,4 +262,5 @@ preferences:
         "0": "0 - At most once"
         "1": "1 - At least once"
         "2": "2 - Exactly once"
-      default: "1"
+      default: "0"
+

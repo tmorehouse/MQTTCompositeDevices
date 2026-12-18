@@ -5,6 +5,14 @@ local fan_cap = capabilities["pizzaabout50657.fanspeed"]
 
 local handler = {}
 
+handler.capabilities = {
+  [capabilities.switch.ID] = { "on", "off" },
+  [capabilities.thermostatMode.ID] = { "setThermostatMode" },
+  [capabilities.thermostatCoolingSetpoint.ID] = { "setCoolingSetpoint" },
+  [capabilities.thermostatHeatingSetpoint.ID] = { "setHeatingSetpoint" },
+  [fan_cap.ID] = { "setFanSpeed" }
+}
+
 local function is_truthy(val)
   return util.matches_list(val, "on,true,1,yes,active,open,detected")
 end

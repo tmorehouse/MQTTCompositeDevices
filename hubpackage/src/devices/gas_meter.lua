@@ -38,13 +38,13 @@ function handler.init_defaults(device)
   emit_abs_reading(device, 0, abs_unit)
 
   if prefs.hourSubTopic and prefs.hourSubTopic ~= "" then
-    device:emit_event(hour_cap.consumption({ value = 0, unit = hist_unit }))
+    device:emit_event(hour_cap.hourConsumption({ value = 0, unit = hist_unit }))
   end
   if prefs.daySubTopic and prefs.daySubTopic ~= "" then
-    device:emit_event(day_cap.consumption({ value = 0, unit = hist_unit }))
+    device:emit_event(day_cap.dayConsumption({ value = 0, unit = hist_unit }))
   end
   if prefs.monthSubTopic and prefs.monthSubTopic ~= "" then
-    device:emit_event(month_cap.consumption({ value = 0, unit = hist_unit }))
+    device:emit_event(month_cap.monthConsumption({ value = 0, unit = hist_unit }))
   end
 end
 
@@ -69,7 +69,7 @@ function handler.handle_message(device, topic, payload)
     local raw = util.extract_value(payload, prefs.hourKey)
     local val = scale_value(raw, hist_scale)
     if val ~= nil then
-      device:emit_event(hour_cap.consumption({ value = val, unit = hist_unit }))
+      device:emit_event(hour_cap.hourConsumption({ value = val, unit = hist_unit }))
     end
   end
 
@@ -78,7 +78,7 @@ function handler.handle_message(device, topic, payload)
     local raw = util.extract_value(payload, prefs.dayKey)
     local val = scale_value(raw, hist_scale)
     if val ~= nil then
-      device:emit_event(day_cap.consumption({ value = val, unit = hist_unit }))
+      device:emit_event(day_cap.dayConsumption({ value = val, unit = hist_unit }))
     end
   end
 
@@ -87,7 +87,7 @@ function handler.handle_message(device, topic, payload)
     local raw = util.extract_value(payload, prefs.monthKey)
     local val = scale_value(raw, hist_scale)
     if val ~= nil then
-      device:emit_event(month_cap.consumption({ value = val, unit = hist_unit }))
+      device:emit_event(month_cap.monthConsumption({ value = val, unit = hist_unit }))
     end
   end
 end

@@ -32,7 +32,7 @@ components:
 preferences:
   - title: "Subscribe Base Topic (Optional)"
     name: subTopicBase
-    description: "Prefix for subtopics (or //full/topic to override)"
+    description: "Prefix for subtopics"
     required: false
     preferenceType: string
     definition:
@@ -40,7 +40,7 @@ preferences:
       default: "device/xxxxx"
   - title: "Publish Base Topic (Optional)"
     name: pubTopicBase
-    description: "Prefix for command topics (or //full/topic to override)"
+    description: "Prefix for command topics"
     required: false
     preferenceType: string
     definition:
@@ -373,7 +373,7 @@ preferences:
         "0": "0 - At most once"
         "1": "1 - At least once"
         "2": "2 - Exactly once"
-      default: "1"
+      default: "0"
 metadata:
   deviceType: Humidifier
   ocfDeviceType: oic.d.humidifier

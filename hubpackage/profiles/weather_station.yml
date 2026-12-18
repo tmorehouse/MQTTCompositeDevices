@@ -37,7 +37,7 @@ components:
 preferences:
   - title: "Subscribe Base Topic (Optional)"
     name: subTopicBase
-    description: "Prefix for subtopics (or //full/topic to override)"
+    description: "Prefix for subtopics"
     required: false
     preferenceType: string
     definition:

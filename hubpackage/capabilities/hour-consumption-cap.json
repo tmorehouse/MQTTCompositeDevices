@@ -1,24 +1,18 @@
 {
-	"name": "This Hour",
-	"attributes": {
-		"consumption": {
-			"schema": {
-				"type": "object",
-				"properties": {
-					"value": {
-						"type": "number"
-					},
-					"unit": {
-						"type": "string",
-						"enum": ["m3","ft3","yd3","L","gal","kWh","Wh","MWh"],
-						"default": "m3"
-					}
-				},
-				"additionalProperties": false,
-				"required": ["value"]
-			},
-			"enumCommands": []
-		}
-	},
-	"commands": {}
+  "name": "Hour Consumption",
+  "attributes": {
+    "hourConsumption": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "number" },
+          "unit": { "type": "string", "enum": [ "m3", "ft3", "CCF", "MCF", "kWh", "L", "gal" ], "default": "m3" }
+        },
+        "additionalProperties": false,
+        "required": [ "value" ]
+      },
+      "enumCommands": []
+    }
+  },
+  "commands": {}
 }

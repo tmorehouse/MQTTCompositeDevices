@@ -3,6 +3,11 @@ local util = require "util"
 
 local handler = {}
 
+handler.capabilities = {
+  [capabilities.switch.ID] = { "on", "off" },
+  [capabilities.switchLevel.ID] = { "setLevel" }
+}
+
 local function is_truthy(val)
   return util.matches_list(val, "on,true,1,yes,active,open,detected")
 end

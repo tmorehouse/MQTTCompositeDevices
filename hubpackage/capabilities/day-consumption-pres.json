@@ -1,25 +1,25 @@
 {
   "detailView": [
     {
-      "label": "This Day",
+      "label": "Day Consumption",
       "displayType": "state",
       "state": {
-        "label": "{{consumption.value}} {{consumption.unit}}",
-        "alternatives": []
+        "label": "{{dayConsumption.value}} {{dayConsumption.unit}}"
       }
     }
   ],
   "automation": {
     "conditions": [
       {
-        "label": "This Day",
+        "label": "Day Consumption",
         "displayType": "numberField",
         "numberField": {
-          "value": "consumption.value",
+          "value": "dayConsumption.value",
           "valueType": "number",
-          "unit": "consumption.unit"
+          "unit": "dayConsumption.unit"
         }
       }
-    ]
+    ],
+    "actions": []
   }
 }

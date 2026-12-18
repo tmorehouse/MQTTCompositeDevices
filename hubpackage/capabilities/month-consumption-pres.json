@@ -1,25 +1,25 @@
 {
   "detailView": [
     {
-      "label": "This Month",
+      "label": "Month Consumption",
       "displayType": "state",
       "state": {
-        "label": "{{consumption.value}} {{consumption.unit}}",
-        "alternatives": []
+        "label": "{{monthConsumption.value}} {{monthConsumption.unit}}"
       }
     }
   ],
   "automation": {
     "conditions": [
       {
-        "label": "This Month",
+        "label": "Month Consumption",
         "displayType": "numberField",
         "numberField": {
-          "value": "consumption.value",
+          "value": "monthConsumption.value",
           "valueType": "number",
-          "unit": "consumption.unit"
+          "unit": "monthConsumption.unit"
         }
       }
-    ]
+    ],
+    "actions": []
   }
 }

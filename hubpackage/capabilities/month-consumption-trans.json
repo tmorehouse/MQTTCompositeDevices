@@ -1,0 +1,12 @@
+{
+  "tag": "en",
+  "label": "This Month",
+  "attributes": {
+    "monthConsumption": {
+      "label": "This Month",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {}
+    }
+  },
+  "commands": {}
+}

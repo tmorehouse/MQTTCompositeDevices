@@ -265,13 +265,9 @@ local function device_info_changed(driver, device, event, args)
   if device.device_network_id == "mqtt-composite-creator" then
     driver:connect_mqtt()
   else
-    local pname = get_profile_name(device)
-    if pname == "mqtt-ac-heatpump.v1" then
-      ac_heatpump.configure_modes(device)
-    elseif pname == "mqtt-dehumidifier.v1" then
-      dehumidifier.configure_modes(device)
-    elseif pname == "mqtt-humidifier.v1" then
-      humidifier.configure_modes(device)
+    local h = get_handler(device)
+    if h and h.configure_modes then
+      h.configure_modes(device)
     end
     subscribe_all_devices(driver)
   end
@@ -311,7 +307,6 @@ local function handle_create_device(driver, device, command)
   })
 end
 
-
 local function handle_refresh(driver, device, command)
   if device.device_network_id == "mqtt-composite-creator" then
     driver:connect_mqtt()
@@ -321,7 +316,7 @@ local function handle_refresh(driver, device, command)
       h.configure_modes(device)
     end
     subscribe_all_devices(driver)
-	device:try_update_metadata({ profile = get_profile_name(device) })
+    device:try_update_metadata({ profile = get_profile_name(device) })
 
     if h and h.refresh then
       h.refresh(device)
@@ -356,6 +351,29 @@ local function generic_command_handler(driver, device, command)
   end
 end
 
+local cap_handlers = {
+  [create_cap.ID] = {
+    setCreateDevice = handle_create_device
+  },
+  [refresh_cap.ID] = {
+    refresh = handle_refresh
+  },
+  [capabilities.refresh.ID] = {
+    refresh = handle_refresh
+  }
+}
+
+for _, mod in pairs(HANDLER_BY_PROFILE) do
+  if mod.capabilities then
+    for cap_id, cmds in pairs(mod.capabilities) do
+      cap_handlers[cap_id] = cap_handlers[cap_id] or {}
+      for _, cmd_name in ipairs(cmds) do
+        cap_handlers[cap_id][cmd_name] = generic_command_handler
+      end
+    end
+  end
+end
+
 local driver = Driver("mqtt-composite-devices", {
   discovery = discovery_handler,
   lifecycle_handlers = {
@@ -364,65 +382,81 @@ local driver = Driver("mqtt-composite-devices", {
     infoChanged = device_info_changed,
     removed = device_removed
   },
-  capability_handlers = {
-    [create_cap.ID] = {
-      setCreateDevice = handle_create_device
-    },
-    [refresh_cap.ID] = {
-      refresh = handle_refresh
-    },
-    [capabilities.refresh.ID] = {
-      refresh = handle_refresh
-    },
-    [capabilities.switch.ID] = {
-      on = generic_command_handler,
-      off = generic_command_handler
-    },
-    [capabilities.switchLevel.ID] = {
-      setLevel = generic_command_handler
-    },
-    [capabilities.thermostatMode.ID] = {
-      setThermostatMode = generic_command_handler
-    },
-    [capabilities.thermostatCoolingSetpoint.ID] = {
-      setCoolingSetpoint = generic_command_handler
-    },
-    [capabilities.thermostatHeatingSetpoint.ID] = {
-      setHeatingSetpoint = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.target"].ID] = {
-      setTargetValue = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.clampedslider"].ID] = {
-      setSliderValue = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.modeselector"].ID] = {
-      setMode = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.dehumidifierMode"].ID] = {
-      setMode = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.humidifierMode"].ID] = {
-      setMode = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.display"].ID] = {
-      on = generic_command_handler,
-      off = generic_command_handler,
-      setSwitch = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.sound"].ID] = {
-      on = generic_command_handler,
-      off = generic_command_handler,
-      setSwitch = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.ambientLight"].ID] = {
-      setColor = generic_command_handler
-    },
-    [capabilities["pizzaabout50657.fanspeed"].ID] = {
-      setFanSpeed = generic_command_handler
-    }
-  }
+  capability_handlers = cap_handlers
 })
+
+--local driver = Driver("mqtt-composite-devices", {
+--  discovery = discovery_handler,
+--  lifecycle_handlers = {
+--    added = device_added,
+--    init = device_init,
+--    infoChanged = device_info_changed,
+--    removed = device_removed
+--  },
+--  capability_handlers = {
+--    [create_cap.ID] = {
+--      setCreateDevice = handle_create_device
+--    },
+--    [refresh_cap.ID] = {
+--      refresh = handle_refresh
+--    },
+--    [capabilities.refresh.ID] = {
+--      refresh = handle_refresh
+--    },
+--    [capabilities.switch.ID] = {
+--      on = generic_command_handler,
+--      off = generic_command_handler
+--    },
+--    [capabilities.securitySystem.ID] = {
+--      armStay = generic_command_handler,
+--      armAway = generic_command_handler,
+--      disarm = generic_command_handler
+--    },
+--    [capabilities.switchLevel.ID] = {
+--      setLevel = generic_command_handler
+--    },
+--    [capabilities.thermostatMode.ID] = {
+--      setThermostatMode = generic_command_handler
+--    },
+--    [capabilities.thermostatCoolingSetpoint.ID] = {
+--      setCoolingSetpoint = generic_command_handler
+--    },
+--    [capabilities.thermostatHeatingSetpoint.ID] = {
+--      setHeatingSetpoint = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.target"].ID] = {
+--      setTargetValue = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.clampedslider"].ID] = {
+--      setSliderValue = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.modeselector"].ID] = {
+--      setMode = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.dehumidifierMode"].ID] = {
+--      setMode = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.humidifierMode"].ID] = {
+--      setMode = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.display"].ID] = {
+--      on = generic_command_handler,
+--      off = generic_command_handler,
+--      setSwitch = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.sound"].ID] = {
+--      on = generic_command_handler,
+--      off = generic_command_handler,
+--      setSwitch = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.ambientLight"].ID] = {
+--      setColor = generic_command_handler
+--    },
+--    [capabilities["pizzaabout50657.fanspeed"].ID] = {
+--      setFanSpeed = generic_command_handler
+--    }
+--  }
+--})
 
 driver.connect_mqtt = connect_mqtt
 driver.mqtt_publish = mqtt_publish

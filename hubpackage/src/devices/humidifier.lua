@@ -12,6 +12,16 @@ local ambient_cap = capabilities["pizzaabout50657.ambientLight"]
 
 local handler = {}
 
+handler.capabilities = {
+  [capabilities.switch.ID] = { "on", "off" },
+  [mode_cap.ID] = { "setMode" },
+  [slider_cap.ID] = { "setSliderValue" },
+  [fan_cap.ID] = { "setFanSpeed" },
+  [display_cap.ID] = { "on", "off", "setSwitch" },
+  [sound_cap.ID] = { "on", "off", "setSwitch" },
+  [ambient_cap.ID] = { "setColor" }
+}
+
 local function is_truthy(val)
   return util.matches_list(val, "on,true,1,yes,active,open,detected,empty,alert,bright,dim")
 end

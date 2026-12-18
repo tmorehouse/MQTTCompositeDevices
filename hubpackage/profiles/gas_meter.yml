@@ -18,7 +18,7 @@ components:
 preferences:
   - title: "Subscribe Base Topic (Optional)"
     name: subTopicBase
-    description: "Prefix for subtopics (or //full/topic to override)"
+    description: "Prefix for subtopics"
     required: false
     preferenceType: string
     definition:
@@ -129,3 +129,7 @@ preferences:
         L: "Liters (L)"
         gal: "Gallons (gal)"
       default: m3
+metadata:
+  deviceType: GasMeter
+  ocfDeviceType: oic.d.gasmeter
+  deviceTypeId: GasMeter

@@ -1,0 +1,12 @@
+{
+  "tag": "en",
+  "label": "This Hour",
+  "attributes": {
+    "hourConsumption": {
+      "label": "This Hour",
+      "displayTemplate": "{{attribute}} of {{device.label}} is {{value}}",
+      "i18n": {}
+    }
+  },
+  "commands": {}
+}

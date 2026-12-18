@@ -1,25 +1,25 @@
 {
   "detailView": [
     {
-      "label": "This Hour",
+      "label": "Hour Consumption",
       "displayType": "state",
       "state": {
-        "label": "{{consumption.value}} {{consumption.unit}}",
-        "alternatives": []
+        "label": "{{hourConsumption.value}} {{hourConsumption.unit}}"
       }
     }
   ],
   "automation": {
     "conditions": [
       {
-        "label": "This Hour",
+        "label": "Hour Consumption",
         "displayType": "numberField",
         "numberField": {
-          "value": "consumption.value",
+          "value": "hourConsumption.value",
           "valueType": "number",
-          "unit": "consumption.unit"
+          "unit": "hourConsumption.unit"
         }
       }
-    ]
+    ],
+    "actions": []
   }
 }
