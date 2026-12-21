@@ -29,5 +29,42 @@
         }
       }
     }
-  ]
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "Mode",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "manual", "value": "Manual", "type": "active" },
+            { "key": "continuous", "value": "Continuous", "type": "active" },
+            { "key": "auto", "value": "Auto", "type": "active" },
+            { "key": "dry", "value": "Dry", "type": "active" },
+            { "key": "smart", "value": "Smart", "type": "active" }
+          ],
+          "value": "mode.value",
+          "valueType": "string",
+          "multiSelectable": false
+        }
+      }
+    ],
+    "actions": [
+      {
+        "label": "Set Mode",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "manual", "value": "Manual", "type": "active" },
+            { "key": "continuous", "value": "Continuous", "type": "active" },
+            { "key": "auto", "value": "Auto", "type": "active" },
+            { "key": "dry", "value": "Dry", "type": "active" },
+            { "key": "smart", "value": "Smart", "type": "active" }
+          ],
+          "command": "setMode",
+          "argumentType": "string"
+        }
+      }
+    ]
+  }
 }

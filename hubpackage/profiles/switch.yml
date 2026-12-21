@@ -1,0 +1,98 @@
+name: mqtt-switch.v1
+components:
+  - id: main
+    label: "Switch"
+    capabilities:
+      - id: switch
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: Switch
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix prepended to relative subscribe subtopics"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Subscribe Topic"
+    name: subTopic
+    description: "Subtopic or //full/topic (e.g. 0)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Status JSON Key (Optional)"
+    name: statusKey
+    description: "Dot-notation JSON path (leave blank if plain string)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "ON Values"
+    name: onValues
+    description: "Comma-separated MQTT values for ON"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "ON,on,1,true"
+  - title: "OFF Values"
+    name: offValues
+    description: "Comma-separated MQTT values for OFF"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "OFF,off,0,false"
+  - title: "Publish Base Topic (Optional)"
+    name: pubTopicBase
+    description: "Prefix prepended to relative publish subtopics"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Publish Topic (Optional)"
+    name: pubTopic
+    description: "Subtopic or //full/topic (leave blank for read-only)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "ON Command Payload (Optional)"
+    name: cmdOn
+    description: "Payload published when turned ON (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "OFF Command Payload (Optional)"
+    name: cmdOff
+    description: "Payload published when turned OFF (blank to disable)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Publish QoS"
+    name: qos
+    description: "Quality of Service (0, 1, or 2)"
+    required: true
+    preferenceType: enumeration
+    definition:
+      options:
+        "0": "0 - At most once"
+        "1": "1 - At least once"
+        "2": "2 - Exactly once"
+      default: "0"
+metadata:
+  vid: fa38c471-1bd9-3d1e-a2bc-d0b5b5b7dd75
+  mnmn: SmartThingsCommunity

@@ -1,17 +1,12 @@
 local capabilities = require "st.capabilities"
 local util = require "util"
+local log = require "log"
 
 local hour_cap = capabilities["pizzaabout50657.hourConsumption"]
 local day_cap = capabilities["pizzaabout50657.dayConsumption"]
 local month_cap = capabilities["pizzaabout50657.monthConsumption"]
 
 local handler = {}
-
-local function topic_matches_field(base, sub_field, incoming_topic)
-  local resolved = util.resolve_topic(base, sub_field)
-  if resolved == "" then return false end
-  return resolved == incoming_topic
-end
 
 local function scale_value(raw, scale_str)
   local num = tonumber(raw)
@@ -35,15 +30,21 @@ function handler.init_defaults(device)
   local abs_unit = prefs.absUnit or "m3"
   local hist_unit = prefs.histUnit or "m3"
 
-  emit_abs_reading(device, 0, abs_unit)
+  if device:get_latest_state("main", "gasMeter", "gasMeterVolume") == nil
+    and device:get_latest_state("main", "gasMeter", "gasMeter") == nil then
+    emit_abs_reading(device, 0, abs_unit)
+  end
 
-  if prefs.hourSubTopic and prefs.hourSubTopic ~= "" then
+  if prefs.hourSubTopic and prefs.hourSubTopic ~= ""
+    and device:get_latest_state("main", "pizzaabout50657.hourConsumption", "hourConsumption") == nil then
     device:emit_event(hour_cap.hourConsumption({ value = 0, unit = hist_unit }))
   end
-  if prefs.daySubTopic and prefs.daySubTopic ~= "" then
+  if prefs.daySubTopic and prefs.daySubTopic ~= ""
+    and device:get_latest_state("main", "pizzaabout50657.dayConsumption", "dayConsumption") == nil then
     device:emit_event(day_cap.dayConsumption({ value = 0, unit = hist_unit }))
   end
-  if prefs.monthSubTopic and prefs.monthSubTopic ~= "" then
+  if prefs.monthSubTopic and prefs.monthSubTopic ~= ""
+    and device:get_latest_state("main", "pizzaabout50657.monthConsumption", "monthConsumption") == nil then
     device:emit_event(month_cap.monthConsumption({ value = 0, unit = hist_unit }))
   end
 end
@@ -55,8 +56,8 @@ function handler.handle_message(device, topic, payload)
   local hist_unit = prefs.histUnit or "m3"
   local hist_scale = prefs.histScale
 
-  -- 1. Overall Absolute Meter Reading (main)
-  if topic_matches_field(base, prefs.absSubTopic, topic) then
+-- 1. Overall Absolute Meter Reading (main)
+  if util.topic_matches(base, prefs.absSubTopic, topic) then
     local raw = util.extract_value(payload, prefs.absKey)
     local val = scale_value(raw, prefs.absScale)
     if val ~= nil then
@@ -65,7 +66,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 2. This Hour Consumption (main)
-  if topic_matches_field(base, prefs.hourSubTopic, topic) then
+  if util.topic_matches(base, prefs.hourSubTopic, topic) then
     local raw = util.extract_value(payload, prefs.hourKey)
     local val = scale_value(raw, hist_scale)
     if val ~= nil then
@@ -74,7 +75,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 3. This Day Consumption (main)
-  if topic_matches_field(base, prefs.daySubTopic, topic) then
+  if util.topic_matches(base, prefs.daySubTopic, topic) then
     local raw = util.extract_value(payload, prefs.dayKey)
     local val = scale_value(raw, hist_scale)
     if val ~= nil then
@@ -83,7 +84,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 4. This Month Consumption (main)
-  if topic_matches_field(base, prefs.monthSubTopic, topic) then
+  if util.topic_matches(base, prefs.monthSubTopic, topic) then
     local raw = util.extract_value(payload, prefs.monthKey)
     local val = scale_value(raw, hist_scale)
     if val ~= nil then

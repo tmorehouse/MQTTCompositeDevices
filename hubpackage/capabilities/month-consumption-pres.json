@@ -1,25 +1,91 @@
-{
+findstr /i "automation" capabilities\fan-speed-pres.jsonfindstr /i "automation" capabilities\fan-speed-pres.json{
   "detailView": [
     {
-      "label": "Month Consumption",
-      "displayType": "state",
-      "state": {
-        "label": "{{monthConsumption.value}} {{monthConsumption.unit}}"
+      "label": "Fan Speed",
+      "displayType": "list",
+      "list": {
+        "command": {
+          "name": "setFanSpeed",
+          "argumentType": "string",
+          "supportedValues": "supportedFanSpeeds.value",
+          "alternatives": [
+            { "key": "auto", "value": "Auto", "type": "active" },
+            { "key": "normal", "value": "Normal", "type": "active" },
+            { "key": "lowest", "value": "Lowest", "type": "active" },
+            { "key": "low", "value": "Low", "type": "active" },
+            { "key": "medium", "value": "Medium", "type": "active" },
+            { "key": "high", "value": "High", "type": "active" },
+            { "key": "turbo", "value": "Turbo", "type": "active" },
+            { "key": "1", "value": "1", "type": "active" },
+            { "key": "2", "value": "2", "type": "active" },
+            { "key": "3", "value": "3", "type": "active" },
+            { "key": "4", "value": "4", "type": "active" }
+          ]
+        },
+        "state": {
+          "value": "fanSpeed.value",
+          "valueType": "string",
+          "alternatives": [
+            { "key": "auto", "value": "Auto", "type": "active" },
+            { "key": "normal", "value": "Normal", "type": "active" },
+            { "key": "lowest", "value": "Lowest", "type": "active" },
+            { "key": "low", "value": "Low", "type": "active" },
+            { "key": "medium", "value": "Medium", "type": "active" },
+            { "key": "high", "value": "High", "type": "active" },
+            { "key": "turbo", "value": "Turbo", "type": "active" },
+            { "key": "1", "value": "1", "type": "active" },
+            { "key": "2", "value": "2", "type": "active" },
+            { "key": "3", "value": "3", "type": "active" },
+            { "key": "4", "value": "4", "type": "active" }
+          ]
+        }
       }
     }
   ],
   "automation": {
     "conditions": [
       {
-        "label": "Month Consumption",
-        "displayType": "numberField",
-        "numberField": {
-          "value": "monthConsumption.value",
-          "valueType": "number",
-          "unit": "monthConsumption.unit"
+        "label": "Fan Speed",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "normal", "value": "Normal" },
+            { "key": "lowest", "value": "Lowest" },
+            { "key": "low", "value": "Low" },
+            { "key": "medium", "value": "Medium" },
+            { "key": "high", "value": "High" },
+            { "key": "turbo", "value": "Turbo" },
+            { "key": "1", "value": "1" },
+            { "key": "2", "value": "2" },
+            { "key": "3", "value": "3" },
+            { "key": "4", "value": "4" }
+          ],
+          "value": "fanSpeed.value"
         }
       }
     ],
-    "actions": []
+    "actions": [
+      {
+        "label": "Set Fan Speed",
+        "displayType": "list",
+        "list": {
+          "alternatives": [
+            { "key": "auto", "value": "Auto" },
+            { "key": "normal", "value": "Normal" },
+            { "key": "lowest", "value": "Lowest" },
+            { "key": "low", "value": "Low" },
+            { "key": "medium", "value": "Medium" },
+            { "key": "high", "value": "High" },
+            { "key": "turbo", "value": "Turbo" },
+            { "key": "1", "value": "1" },
+            { "key": "2", "value": "2" },
+            { "key": "3", "value": "3" },
+            { "key": "4", "value": "4" }
+          ],
+          "command": "setFanSpeed"
+        }
+      }
+    ]
   }
 }

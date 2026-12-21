@@ -1,0 +1,52 @@
+name: mqtt-contact.v1
+components:
+  - id: main
+    label: "Contact Sensor"
+    capabilities:
+      - id: contactSensor
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: ContactSensor
+preferences:
+  - title: "Subscribe Base Topic (Optional)"
+    name: subTopicBase
+    description: "Prefix prepended to relative subscribe subtopics"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Subscribe Topic"
+    name: subTopic
+    description: "Subtopic or //full/topic (e.g. 0)"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state"
+  - title: "Status JSON Key (Optional)"
+    name: statusKey
+    description: "Dot-notation JSON path (leave blank if plain string)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Open Values"
+    name: openValues
+    description: "Comma-separated MQTT values for Open"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "open,alarm,detected,ON,on,1,true"
+  - title: "Closed Values"
+    name: closedValues
+    description: "Comma-separated MQTT values for Closed"
+    required: true
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "closed,clear,normal,OFF,off,0,false"

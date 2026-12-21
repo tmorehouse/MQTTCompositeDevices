@@ -20,6 +20,37 @@ function util.resolve_topic(base, sub)
   return b .. "/" .. s:gsub("^/+", "")
 end
 
+function util.topic_matches(base, sub_field, incoming_topic)
+  local resolved = util.resolve_topic(base, sub_field)
+  if resolved == "" or not incoming_topic or incoming_topic == "" then return false end
+  if resolved == incoming_topic then return true end
+  if not resolved:find("[+#]") then return false end
+
+  -- Escape Lua magic characters, then translate MQTT wildcards
+  local pattern = resolved:gsub("([%^%$%(%)%%%.%[%]%*%-%?])", "%%%1")
+  pattern = pattern:gsub("%+", "[^/]+")
+  pattern = pattern:gsub("/#", ".*")
+  pattern = pattern:gsub("#", ".*")
+  return incoming_topic:match("^" .. pattern .. "$") ~= nil
+end
+
+function util.extract_topic_wildcard(base, sub_field, incoming_topic)
+  local resolved = util.resolve_topic(base, sub_field)
+  if resolved == "" or not incoming_topic or incoming_topic == "" then return nil end
+  if not resolved:find("[+#]") then return nil end
+
+  -- Escape Lua magic characters, then capture MQTT wildcards
+  local pattern = resolved:gsub("([%^%$%(%)%%%.%[%]%*%-%?])", "%%%1")
+  pattern = pattern:gsub("%+", "([^/]+)")
+  pattern = pattern:gsub("/#", "(.*)")
+  pattern = pattern:gsub("#", "(.*)")
+  local match = incoming_topic:match("^" .. pattern .. "$")
+  if match then
+    return match:gsub("^/", "")
+  end
+  return nil
+end
+
 function util.extract_value(payload, key_path)
   local raw = util.trim(payload)
   if not key_path or util.trim(key_path) == "" then
@@ -42,6 +73,26 @@ function util.extract_value(payload, key_path)
     return cur and "true" or "false"
   end
   return tostring(cur)
+end
+
+function util.extract_raw(payload, key_path)
+  local raw = util.trim(payload)
+  if raw:sub(1, 1) ~= "{" then
+    return nil
+  end
+  local ok, data = pcall(json.decode, raw)
+  if not ok or type(data) ~= "table" then
+    return nil
+  end
+  if not key_path or util.trim(key_path) == "" then
+    return data
+  end
+  local cur = data
+  for part in string.gmatch(key_path, "[^.]+") do
+    if type(cur) ~= "table" then return nil end
+    cur = cur[part]
+  end
+  return cur
 end
 
 function util.matches_list(val, csv_list)

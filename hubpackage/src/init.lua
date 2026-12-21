@@ -7,7 +7,6 @@ local util = require "util"
 
 local create_cap = capabilities["pizzaabout50657.createcomposite"]
 local status_cap = capabilities["pizzaabout50657.status"]
-local refresh_cap = capabilities["pizzaabout50657.refresh"]
 
 local multisensor = require "devices.multisensor"
 
@@ -66,6 +65,16 @@ local PROFILE_MAP = {
     profile = "mqtt-gas-meter.v1",
     label = "MQTT Gas Meter",
     handler = require "devices.gas_meter"
+  },
+  switch = {
+    profile = "mqtt-switch.v1",
+    label = "MQTT Switch",
+    handler = require "devices.switch"
+  },
+  contact = {
+    profile = "mqtt-contact.v1",
+    label = "MQTT Contact",
+    handler = require "devices.contact"
   }
 }
 
@@ -404,7 +413,6 @@ end
 
 local cap_handlers = {
   [create_cap.ID] = { setCreateDevice = handle_create_device },
-  [refresh_cap.ID] = { refresh = handle_refresh },
   [capabilities.refresh.ID] = { refresh = handle_refresh }
 }
 

@@ -67,6 +67,38 @@ preferences:
     definition:
       stringType: text
       default: ""
+  - title: "ON Inbound Values (Optional)"
+    name: onValues
+    description: "Comma-separated values for ON when Power JSON Key is set"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "OFF Inbound Values (Optional)"
+    name: offValues
+    description: "Comma-separated values for OFF when Power JSON Key is set"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "ON Command Payload (Optional)"
+    name: cmdOn
+    description: "Explicit payload published to Power Publish Topic for ON"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "OFF Command Payload (Optional)"
+    name: cmdOff
+    description: "Explicit payload published to Power Publish Topic for OFF"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
   - title: "Minimum Value"
     name: minVal
     description: "Minimum device value (e.g. 0 or 35)"

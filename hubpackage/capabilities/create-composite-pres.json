@@ -18,7 +18,9 @@
             { "key": "ac_heatpump", "value": "AC / Heat Pump" },
             { "key": "weather_station", "value": "Weather Station" },
             { "key": "clamped_dimmer", "value": "Clamped Dimmer" },
-            { "key": "gas_meter", "value": "Gas Meter" }
+            { "key": "gas_meter", "value": "Gas Meter" },
+            { "key": "switch", "value": "Switch" },
+            { "key": "contact", "value": "Contact Sensor" }
           ]
         },
         "state": {
@@ -35,7 +37,9 @@
             { "key": "ac_heatpump", "value": "AC / Heat Pump" },
             { "key": "weather_station", "value": "Weather Station" },
             { "key": "clamped_dimmer", "value": "Clamped Dimmer" },
-            { "key": "gas_meter", "value": "Gas Meter" }
+            { "key": "gas_meter", "value": "Gas Meter" },
+            { "key": "switch", "value": "Switch" },
+            { "key": "contact", "value": "Contact Sensor" }
           ]
         }
       }

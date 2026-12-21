@@ -4,12 +4,6 @@ local precip_cap = capabilities["pizzaabout50657.precipitation"]
 
 local handler = {}
 
-local function topic_matches_field(base, sub_field, incoming_topic)
-  local resolved = util.resolve_topic(base, sub_field)
-  if resolved == "" then return false end
-  return resolved == incoming_topic
-end
-
 local function is_configured(sub_field)
   return sub_field ~= nil and util.trim(sub_field) ~= ""
 end
@@ -61,7 +55,7 @@ function handler.handle_message(device, topic, payload)
   local unit = prefs.tempUnit or "C"
 
   -- 1. Outdoor Temperature (main)
-  if topic_matches_field(base, prefs.tempSubTopic, topic) then
+  if util.topic_matches(base, prefs.tempSubTopic, topic) then
     local t_raw = util.extract_value(payload, prefs.tempKey)
     local t_c = util.to_celsius(t_raw, unit)
     if t_c then
@@ -70,7 +64,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 2. Outdoor Relative Humidity (main)
-  if topic_matches_field(base, prefs.humiditySubTopic, topic) then
+  if util.topic_matches(base, prefs.humiditySubTopic, topic) then
     local h_raw = util.extract_value(payload, prefs.humidityKey)
     local h_num = tonumber(h_raw)
     if h_num then
@@ -80,7 +74,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 3. Wind Speed (SmartThings expects m/s)
-  if topic_matches_field(base, prefs.windSubTopic, topic) then
+  if util.topic_matches(base, prefs.windSubTopic, topic) then
     local w_raw = util.extract_value(payload, prefs.windKey)
     local w_ms = util.to_ms(w_raw, prefs.windUnit or "kmh")
     if w_ms then
@@ -89,7 +83,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 4. Rain Sensor (binary detected / undetected)
-  if topic_matches_field(base, prefs.rainSubTopic, topic) then
+  if util.topic_matches(base, prefs.rainSubTopic, topic) then
     local r_raw = util.extract_value(payload, prefs.rainKey)
     if r_raw ~= nil then
       local r_num = tonumber(r_raw)
@@ -108,7 +102,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 5. Numeric Precipitation (with mm <-> in conversion)
-  if topic_matches_field(base, prefs.precipSubTopic, topic) then
+  if util.topic_matches(base, prefs.precipSubTopic, topic) then
     local pr_raw = util.extract_value(payload, prefs.precipKey)
     local pr_num = tonumber(pr_raw)
     if pr_num ~= nil then
@@ -123,9 +117,8 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-
   -- 6. Atmospheric Pressure (SmartThings expects kPa)
-  if topic_matches_field(base, prefs.pressureSubTopic, topic) then
+  if util.topic_matches(base, prefs.pressureSubTopic, topic) then
     local p_raw = util.extract_value(payload, prefs.pressureKey)
     local p_kpa = util.to_kpa(p_raw, prefs.pressureUnit or "hpa")
     if p_kpa then
@@ -134,7 +127,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 7. Illuminance / Light (lux)
-  if topic_matches_field(base, prefs.lightSubTopic, topic) then
+  if util.topic_matches(base, prefs.lightSubTopic, topic) then
     local l_raw = util.extract_value(payload, prefs.lightKey)
     local l_num = tonumber(l_raw)
     if l_num then
@@ -147,7 +140,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 8. UV Index
-  if topic_matches_field(base, prefs.uvSubTopic, topic) then
+  if util.topic_matches(base, prefs.uvSubTopic, topic) then
     local uv_raw = util.extract_value(payload, prefs.uvKey)
     local uv_num = tonumber(uv_raw)
     if uv_num then
@@ -157,14 +150,14 @@ function handler.handle_message(device, topic, payload)
 
   -- 9. Indoor Temperature & Humidity (indoor component)
   if device.profile.components.indoor then
-    if topic_matches_field(base, prefs.indoorTempSubTopic, topic) then
+    if util.topic_matches(base, prefs.indoorTempSubTopic, topic) then
       local it_raw = util.extract_value(payload, prefs.indoorTempKey)
       local it_c = util.to_celsius(it_raw, unit)
       if it_c then
         device:emit_component_event(device.profile.components.indoor, capabilities.temperatureMeasurement.temperature({ value = it_c, unit = "C" }))
       end
     end
-    if topic_matches_field(base, prefs.indoorHumiditySubTopic, topic) then
+    if util.topic_matches(base, prefs.indoorHumiditySubTopic, topic) then
       local ih_raw = util.extract_value(payload, prefs.indoorHumidityKey)
       local ih_num = tonumber(ih_raw)
       if ih_num then
@@ -175,7 +168,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 10. Battery (supports numeric 0-100% OR boolean battery_low flag)
-  if topic_matches_field(base, prefs.batterySubTopic, topic) then
+  if util.topic_matches(base, prefs.batterySubTopic, topic) then
     local b_raw = util.extract_value(payload, prefs.batteryKey)
     if b_raw ~= nil then
       local b_num = tonumber(b_raw)

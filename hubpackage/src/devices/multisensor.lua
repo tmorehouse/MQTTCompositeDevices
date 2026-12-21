@@ -3,12 +3,6 @@ local util = require "util"
 
 local handler = {}
 
-local function topic_matches_field(base, sub_field, incoming_topic)
-  local resolved = util.resolve_topic(base, sub_field)
-  if resolved == "" then return false end
-  return resolved == incoming_topic
-end
-
 function handler.init_defaults(device)
   local p = device.profile and device.profile.name or ""
   if p == "mqtt-motion-multi.v1" then
@@ -39,7 +33,7 @@ function handler.handle_message(device, topic, payload)
 
   -- 1. Primary Sensor State
   if device:supports_capability_by_id("motionSensor", "main") then
-    if topic_matches_field(base, prefs.motionSubTopic, topic) then
+    if util.topic_matches(base, prefs.motionSubTopic, topic) then
       local val = util.extract_value(payload, prefs.motionKey)
       if val then
         if util.matches_list(val, prefs.activeValues) then
@@ -50,7 +44,7 @@ function handler.handle_message(device, topic, payload)
       end
     end
   elseif device:supports_capability_by_id("smokeDetector", "main") then
-    if topic_matches_field(base, prefs.smokeSubTopic, topic) then
+    if util.topic_matches(base, prefs.smokeSubTopic, topic) then
       local val = util.extract_value(payload, prefs.smokeKey)
       if val then
         if util.matches_list(val, prefs.detectedValues) then
@@ -67,7 +61,7 @@ function handler.handle_message(device, topic, payload)
       end
     end
   elseif device:supports_capability_by_id("waterSensor", "main") then
-    if topic_matches_field(base, prefs.waterSubTopic, topic) then
+    if util.topic_matches(base, prefs.waterSubTopic, topic) then
       local val = util.extract_value(payload, prefs.waterKey)
       if val then
         if util.matches_list(val, prefs.wetValues) then
@@ -78,7 +72,7 @@ function handler.handle_message(device, topic, payload)
       end
     end
   elseif device:supports_capability_by_id("contactSensor", "main") then
-    if topic_matches_field(base, prefs.contactSubTopic, topic) then
+    if util.topic_matches(base, prefs.contactSubTopic, topic) then
       local val = util.extract_value(payload, prefs.contactKey)
       if val then
         if util.matches_list(val, prefs.openValues) then
@@ -91,7 +85,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 2. Optional Temperature
-  if topic_matches_field(base, prefs.tempSubTopic, topic) then
+  if util.topic_matches(base, prefs.tempSubTopic, topic) then
     local tm_raw = util.extract_value(payload, prefs.tempKey)
     local tm_c = util.to_celsius(tm_raw, prefs.tempUnit or "C")
     if tm_c then
@@ -100,7 +94,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   -- 3. Optional Battery (supports numeric 0-100% OR boolean battery_low flag)
-  if topic_matches_field(base, prefs.batterySubTopic, topic) then
+  if util.topic_matches(base, prefs.batterySubTopic, topic) then
     local b_raw = util.extract_value(payload, prefs.batteryKey)
     if b_raw ~= nil then
       local b_num = tonumber(b_raw)
