@@ -280,4 +280,20 @@ preferences:
     preferenceType: string
     definition:
       stringType: text
-      default: "battery"
+      default: "battery_ok"
+  - name: "batteryOkValues"
+    title: "Battery OK Values"
+    description: "Comma-separated values for healthy battery (e.g. for battery_ok)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "1,true,ok,normal"
+  - name: "batteryLowValues"
+    title: "Battery Low Values"
+    description: "Comma-separated values for low battery (e.g. for battery_ok)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "0,false,low"

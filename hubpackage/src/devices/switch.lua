@@ -29,7 +29,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   local val = util.extract_value(payload, prefs.statusKey)
-  if not val or val == "" then
+  if util.is_empty(val) then
     return
   end
 
@@ -53,7 +53,7 @@ function handler.handle_command(driver, device, command)
     target_payload = util.trim(prefs.cmdOff or "")
   end
 
-  if pub ~= "" and target_payload and target_payload ~= "" then
+  if pub ~= "" and not util.is_empty(target_payload) then
     driver:mqtt_publish(pub, target_payload, false, qos)
   else
     -- Read-only or disabled command: snap back to last confirmed MQTT state

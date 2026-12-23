@@ -35,15 +35,15 @@ function handler.init_defaults(device)
     emit_abs_reading(device, 0, abs_unit)
   end
 
-  if prefs.hourSubTopic and prefs.hourSubTopic ~= ""
+  if not util.is_empty(prefs.hourSubTopic)
     and device:get_latest_state("main", "pizzaabout50657.hourConsumption", "hourConsumption") == nil then
     device:emit_event(hour_cap.hourConsumption({ value = 0, unit = hist_unit }))
   end
-  if prefs.daySubTopic and prefs.daySubTopic ~= ""
+  if not util.is_empty(prefs.daySubTopic)
     and device:get_latest_state("main", "pizzaabout50657.dayConsumption", "dayConsumption") == nil then
     device:emit_event(day_cap.dayConsumption({ value = 0, unit = hist_unit }))
   end
-  if prefs.monthSubTopic and prefs.monthSubTopic ~= ""
+  if not util.is_empty(prefs.monthSubTopic)
     and device:get_latest_state("main", "pizzaabout50657.monthConsumption", "monthConsumption") == nil then
     device:emit_event(month_cap.monthConsumption({ value = 0, unit = hist_unit }))
   end
@@ -56,7 +56,7 @@ function handler.handle_message(device, topic, payload)
   local hist_unit = prefs.histUnit or "m3"
   local hist_scale = prefs.histScale
 
--- 1. Overall Absolute Meter Reading (main)
+  -- 1. Overall Absolute Meter Reading (main)
   if util.topic_matches(base, prefs.absSubTopic, topic) then
     local raw = util.extract_value(payload, prefs.absKey)
     local val = scale_value(raw, prefs.absScale)

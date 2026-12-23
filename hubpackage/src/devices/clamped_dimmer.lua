@@ -22,10 +22,6 @@ local function emit_level_state(device, pct)
   device:emit_event(capabilities.switchLevel.level(pct))
 end
 
-local function has_value(val)
-  return val ~= nil and util.trim(tostring(val)) ~= ""
-end
-
 local function pct_to_device(pct, min_v, max_v, step_v)
   pct = math.max(0, math.min(100, tonumber(pct) or 0))
   min_v = tonumber(min_v) or 0
@@ -82,13 +78,14 @@ function handler.handle_message(device, topic, payload)
     emit_level_state(device, pct)
   end
 
-  local use_power_key = has_value(prefs.powerKey) and (has_value(prefs.onValues) or has_value(prefs.offValues))
+  local use_power_key = not util.is_empty(prefs.powerKey)
+    and (not util.is_empty(prefs.onValues) or not util.is_empty(prefs.offValues))
   if use_power_key then
     local p_raw = util.extract_value(payload, prefs.powerKey)
-    if has_value(p_raw) then
-      if has_value(prefs.onValues) and util.matches_list(p_raw, prefs.onValues) then
+    if not util.is_empty(p_raw) then
+      if not util.is_empty(prefs.onValues) and util.matches_list(p_raw, prefs.onValues) then
         emit_switch_state(device, "on")
-      elseif has_value(prefs.offValues) and util.matches_list(p_raw, prefs.offValues) then
+      elseif not util.is_empty(prefs.offValues) and util.matches_list(p_raw, prefs.offValues) then
         emit_switch_state(device, "off")
       end
     end
@@ -122,7 +119,7 @@ function handler.handle_command(driver, device, command)
       target_payload = util.trim(prefs.cmdOff or "")
     end
 
-    if power_pub ~= "" and target_payload and target_payload ~= "" then
+    if power_pub ~= "" and not util.is_empty(target_payload) then
       driver:mqtt_publish(power_pub, target_payload, false, qos)
     elseif pub ~= "" then
       local target = (cmd == "on") and max_v or min_v

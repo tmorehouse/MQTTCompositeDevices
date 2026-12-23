@@ -18,7 +18,7 @@ function handler.handle_message(device, topic, payload)
   end
 
   local val = util.extract_value(payload, prefs.statusKey)
-  if not val or val == "" then
+  if util.is_empty(val) then
     return
   end
 

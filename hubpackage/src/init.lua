@@ -89,15 +89,6 @@ local creator_device = nil
 local status_reset_timer = nil
 local reconnecting = false
 
-local function topic_matches(sub, topic)
-  if sub == topic then return true end
-  local pattern = "^" .. sub:gsub("([%.%+%-%^%$%(%)%%])", "%%%1")
-  pattern = pattern:gsub("%%%+", "[^/]+")
-  pattern = pattern:gsub("#$", ".*")
-  pattern = pattern .. "$"
-  return topic:match(pattern) ~= nil
-end
-
 local function get_profile_name(device)
   if device.profile and device.profile.name then
     return device.profile.name
@@ -121,7 +112,7 @@ local function get_device_sub_topics(device)
   local seen = {}
 
   local function add_t(t)
-    if t ~= "" and not t:find("xxxxx", 1, true) and not seen[t] then
+    if not util.is_empty(t) and not t:find("xxxxx", 1, true) and not seen[t] then
       seen[t] = true
       table.insert(topics, t)
     end
@@ -188,7 +179,7 @@ local function on_mqtt_message(driver, topic, payload)
     if dev.device_network_id ~= "mqtt-composite-creator" then
       local matched = false
       for _, sub in ipairs(get_device_sub_topics(dev)) do
-        if topic_matches(sub, topic) then
+        if util.topic_matches("", sub, topic) then
           matched = true
           break
         end

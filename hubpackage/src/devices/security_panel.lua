@@ -14,16 +14,12 @@ handler.capabilities = {
   [bypass_cap.ID] = { "on", "off", "setSwitch" }
 }
 
-local function has_text(val)
-  return val ~= nil and util.trim(tostring(val)) ~= ""
-end
-
 local function is_valid_bypass_stay(prefs)
-  return has_text(prefs.cmdArmStay) and has_text(prefs.cmdBypassArmStay)
+  return not util.is_empty(prefs.cmdArmStay) and not util.is_empty(prefs.cmdBypassArmStay)
 end
 
 local function is_valid_bypass_away(prefs)
-  return has_text(prefs.cmdArmAway) and has_text(prefs.cmdBypassArmAway)
+  return not util.is_empty(prefs.cmdArmAway) and not util.is_empty(prefs.cmdBypassArmAway)
 end
 
 local function has_any_valid_bypass(prefs)
@@ -49,7 +45,7 @@ end
 local function cache_zone_name(device, topic, payload)
   local prefs = device.preferences or {}
   local zone_id = util.extract_value(payload, prefs.zoneIdKey)
-  if not zone_id or util.trim(zone_id) == "" then
+  if util.is_empty(zone_id) then
     local base = prefs.subTopicBase or ""
     zone_id = util.extract_topic_wildcard(base, prefs.zonesSubTopic, topic)
   end
@@ -67,9 +63,8 @@ local function cache_zone_name(device, topic, payload)
   end
 end
 
-
 local function format_open_zones(device, payload, key_path)
-  if not key_path or util.trim(key_path) == "" then return nil end
+  if util.is_empty(key_path) then return nil end
 
   local zones = util.extract_raw(payload, util.trim(key_path))
   if type(zones) ~= "table" or #zones == 0 then return nil end
@@ -81,7 +76,7 @@ local function format_open_zones(device, payload, key_path)
     if type(z) == "table" then
       local id = z.id or z.zone_id
       local name = z.name or (id and map[util.trim(tostring(id))])
-      if name and util.trim(tostring(name)) ~= "" then
+      if not util.is_empty(name) then
         table.insert(labels, util.trim(tostring(name)))
       elseif id then
         table.insert(labels, "Zone " .. util.trim(tostring(id)))
@@ -99,25 +94,25 @@ end
 function handler.configure_modes(device)
   local prefs = device.preferences or {}
   local cmds = {}
-  if has_text(prefs.cmdArmStay) then
+  if not util.is_empty(prefs.cmdArmStay) then
     table.insert(cmds, "armStay")
   end
-  if has_text(prefs.cmdArmAway) then
+  if not util.is_empty(prefs.cmdArmAway) then
     table.insert(cmds, "armAway")
   end
-  if has_text(prefs.cmdDisarm) then
+  if not util.is_empty(prefs.cmdDisarm) then
     table.insert(cmds, "disarm")
   end
 
   device:emit_event(
     capabilities.securitySystem.supportedSecuritySystemCommands(
-      cmds, 
+      cmds,
       { visibility = { displayed = false } }
     )
   )
   device:emit_event(
     capabilities.securitySystem.supportedSecuritySystemStatuses(
-      { "armedStay", "armedAway", "disarmed" }, 
+      { "armedStay", "armedAway", "disarmed" },
       { visibility = { displayed = false } }
     )
   )
@@ -154,7 +149,7 @@ function handler.handle_message(device, topic, payload)
   -- 1. Partition Topic (arming status)
   if util.topic_matches(base, prefs.subTopic, topic) then
     local val = util.extract_value(payload, prefs.statusKey)
-    if val and val ~= "" then
+    if not util.is_empty(val) then
       local is_delay = util.matches_list(val, prefs.exitDelayValues)
       if util.matches_list(val, prefs.awayValues) then
         emit_panel_state(device, "armedAway", is_delay and "Exit Delay (Away)" or "Armed Away")
@@ -179,7 +174,7 @@ function handler.handle_message(device, topic, payload)
   -- 2. Panel Settings Topic (AC mains, battery, tamper)
   if util.topic_matches(base, prefs.settingsSubTopic, topic) then
     local ac_raw = util.extract_value(payload, prefs.acKey)
-    if ac_raw ~= nil and util.trim(ac_raw) ~= "" then
+    if not util.is_empty(ac_raw) then
       if util.matches_list(ac_raw, prefs.acMainsValues) then
         device:emit_event(capabilities.powerSource.powerSource.mains())
       elseif util.matches_list(ac_raw, prefs.acFailValues) then
@@ -187,21 +182,17 @@ function handler.handle_message(device, topic, payload)
       end
     end
 
-    local bat_raw = util.extract_value(payload, prefs.batteryKey)
-    if bat_raw ~= nil and util.trim(bat_raw) ~= "" then
-      local num = tonumber(bat_raw)
-      if num then
-        num = math.max(0, math.min(100, math.floor(num + 0.5)))
-        device:emit_event(capabilities.battery.battery(num))
-      elseif util.matches_list(bat_raw, prefs.batteryOkValues) then
-        device:emit_event(capabilities.battery.battery(100))
-      elseif util.matches_list(bat_raw, prefs.batteryLowValues) then
-        device:emit_event(capabilities.battery.battery(10))
-      end
+    local bat_pct = util.parse_battery(
+      util.extract_value(payload, prefs.batteryKey),
+      prefs.batteryLowValues,
+      prefs.batteryOkValues
+    )
+    if bat_pct then
+      device:emit_event(capabilities.battery.battery(bat_pct))
     end
 
     local tamp_raw = util.extract_value(payload, prefs.tamperKey)
-    if tamp_raw ~= nil and util.trim(tamp_raw) ~= "" then
+    if not util.is_empty(tamp_raw) then
       if util.matches_list(tamp_raw, prefs.tamperDetectedValues) then
         device:emit_event(capabilities.tamperAlert.tamper.detected())
       elseif util.matches_list(tamp_raw, prefs.tamperClearValues) then
@@ -214,11 +205,11 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.responseSubTopic, topic) then
     local succ_raw = util.extract_value(payload, prefs.responseSuccessKey)
     set_bypass_state(device, false)
-    if succ_raw ~= nil and util.trim(succ_raw) ~= "" then
+    if not util.is_empty(succ_raw) then
       if not util.matches_list(succ_raw, prefs.responseSuccessValues) then
         local cur_sec = device:get_field("current_sec_status") or "disarmed"
         local err_raw = util.extract_value(payload, prefs.responseErrorKey)
-        local err_text = (err_raw and util.trim(err_raw) ~= "") and util.trim(err_raw) or "Command Failed"
+        local err_text = not util.is_empty(err_raw) and util.trim(err_raw) or "Command Failed"
 
         local zones_text = format_open_zones(device, payload, prefs.responseOpenZonesKey)
         if zones_text then
@@ -230,12 +221,10 @@ function handler.handle_message(device, topic, payload)
       end
     end
   end
-        
+
   -- 4. Zones Wildcard Topic (zone_names hash cache from retained MQTT messages)
-  if prefs.zonesSubTopic and util.trim(prefs.zonesSubTopic) ~= "" then
-    if util.topic_matches(base, prefs.zonesSubTopic, topic) then
-      cache_zone_name(device, topic, payload)
-    end
+  if util.topic_matches(base, prefs.zonesSubTopic, topic) then
+    cache_zone_name(device, topic, payload)
   end
 end
 
@@ -269,7 +258,7 @@ function handler.handle_command(driver, device, command)
       if is_valid_bypass_stay(prefs) then
         target_payload = util.trim(prefs.cmdBypassArmStay)
       end
-    elseif has_text(prefs.cmdArmStay) then
+    elseif not util.is_empty(prefs.cmdArmStay) then
       target_payload = util.trim(prefs.cmdArmStay)
     end
   elseif cmd == "armAway" then
@@ -277,11 +266,11 @@ function handler.handle_command(driver, device, command)
       if is_valid_bypass_away(prefs) then
         target_payload = util.trim(prefs.cmdBypassArmAway)
       end
-    elseif has_text(prefs.cmdArmAway) then
+    elseif not util.is_empty(prefs.cmdArmAway) then
       target_payload = util.trim(prefs.cmdArmAway)
     end
   elseif cmd == "disarm" then
-    if has_text(prefs.cmdDisarm) then
+    if not util.is_empty(prefs.cmdDisarm) then
       target_payload = util.trim(prefs.cmdDisarm)
     end
   end
@@ -290,7 +279,7 @@ function handler.handle_command(driver, device, command)
     set_bypass_state(device, false)
   end
 
-  if pub ~= "" and target_payload and target_payload ~= "" then
+  if pub ~= "" and not util.is_empty(target_payload) then
     driver:mqtt_publish(pub, target_payload, false, qos)
   end
 end

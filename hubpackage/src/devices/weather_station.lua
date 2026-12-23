@@ -4,46 +4,42 @@ local precip_cap = capabilities["pizzaabout50657.precipitation"]
 
 local handler = {}
 
-local function is_configured(sub_field)
-  return sub_field ~= nil and util.trim(sub_field) ~= ""
-end
-
 function handler.init_defaults(device)
   local prefs = device.preferences or {}
 
-  if is_configured(prefs.tempSubTopic) then
+  if not util.is_empty(prefs.tempSubTopic) then
     device:emit_event(capabilities.temperatureMeasurement.temperature({ value = 20, unit = "C" }))
   end
-  if is_configured(prefs.humiditySubTopic) then
+  if not util.is_empty(prefs.humiditySubTopic) then
     device:emit_event(capabilities.relativeHumidityMeasurement.humidity(50))
   end
-  if is_configured(prefs.windSubTopic) then
+  if not util.is_empty(prefs.windSubTopic) then
     device:emit_event(capabilities.windSpeed.windspeed({ value = 0, unit = "m/s" }))
   end
-  if is_configured(prefs.rainSubTopic) then
+  if not util.is_empty(prefs.rainSubTopic) then
     device:emit_event(capabilities.rainSensor.rain.undetected())
   end
-  if is_configured(prefs.precipSubTopic) then
+  if not util.is_empty(prefs.precipSubTopic) then
     device:emit_event(precip_cap.precipitation({ value = 0, unit = prefs.precipDisplayUnit or "mm" }))
   end
-  if is_configured(prefs.pressureSubTopic) then
+  if not util.is_empty(prefs.pressureSubTopic) then
     device:emit_event(capabilities.atmosphericPressureMeasurement.atmosphericPressure({ value = 101.3, unit = "kPa" }))
   end
-  if is_configured(prefs.lightSubTopic) then
+  if not util.is_empty(prefs.lightSubTopic) then
     device:emit_event(capabilities.illuminanceMeasurement.illuminance(0))
   end
-  if is_configured(prefs.uvSubTopic) then
+  if not util.is_empty(prefs.uvSubTopic) then
     device:emit_event(capabilities.ultravioletIndex.ultravioletIndex(0))
   end
-  if is_configured(prefs.batterySubTopic) then
+  if not util.is_empty(prefs.batterySubTopic) then
     device:emit_event(capabilities.battery.battery(100))
   end
 
   if device.profile.components.indoor then
-    if is_configured(prefs.indoorTempSubTopic) then
+    if not util.is_empty(prefs.indoorTempSubTopic) then
       device:emit_component_event(device.profile.components.indoor, capabilities.temperatureMeasurement.temperature({ value = 20, unit = "C" }))
     end
-    if is_configured(prefs.indoorHumiditySubTopic) then
+    if not util.is_empty(prefs.indoorHumiditySubTopic) then
       device:emit_component_event(device.profile.components.indoor, capabilities.relativeHumidityMeasurement.humidity(50))
     end
   end
@@ -167,18 +163,15 @@ function handler.handle_message(device, topic, payload)
     end
   end
 
-  -- 10. Battery (supports numeric 0-100% OR boolean battery_low flag)
+  -- 10. Battery (supports numeric 0-100% OR battery_ok / battery_low flags)
   if util.topic_matches(base, prefs.batterySubTopic, topic) then
-    local b_raw = util.extract_value(payload, prefs.batteryKey)
-    if b_raw ~= nil then
-      local b_num = tonumber(b_raw)
-      if b_num then
-        b_num = math.max(0, math.min(100, math.floor(b_num + 0.5)))
-        device:emit_event(capabilities.battery.battery(b_num))
-      else
-        local low = util.matches_list(b_raw, "true,on,low,yes,alert,active")
-        device:emit_event(capabilities.battery.battery(low and 10 or 100))
-      end
+    local b_pct = util.parse_battery(
+      util.extract_value(payload, prefs.batteryKey),
+      prefs.batteryLowValues,
+      prefs.batteryOkValues
+    )
+    if b_pct then
+      device:emit_event(capabilities.battery.battery(b_pct))
     end
   end
 end

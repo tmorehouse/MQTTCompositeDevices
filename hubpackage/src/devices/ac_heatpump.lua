@@ -13,10 +13,6 @@ handler.capabilities = {
   [fan_cap.ID] = { "setFanSpeed" }
 }
 
-local function is_truthy(val)
-  return util.matches_list(val, "on,true,1,yes,active,open,detected")
-end
-
 local function from_celsius(val_c, target_unit)
   if target_unit == "F" then
     return tonumber(string.format("%.1f", (val_c * 9 / 5) + 32))
@@ -42,11 +38,11 @@ function handler.init_defaults(device)
   device:emit_event(capabilities.thermostatCoolingSetpoint.coolingSetpoint({ value = 22, unit = "C" }))
   device:emit_event(capabilities.thermostatHeatingSetpoint.heatingSetpoint({ value = 22, unit = "C" }))
   device:emit_event(capabilities.temperatureMeasurement.temperature({ value = 22, unit = "C" }))
-  if prefs.humiditySubTopic and prefs.humiditySubTopic ~= "" then
+  if not util.is_empty(prefs.humiditySubTopic) then
     device:emit_event(capabilities.relativeHumidityMeasurement.humidity(50))
   end
   device:emit_event(fan_cap.fanSpeed("auto"))
-  if device.profile.components.outdoorTemp and prefs.outdoorTempSubTopic and prefs.outdoorTempSubTopic ~= "" then
+  if device.profile.components.outdoorTemp and not util.is_empty(prefs.outdoorTempSubTopic) then
     device:emit_component_event(device.profile.components.outdoorTemp, capabilities.temperatureMeasurement.temperature({ value = 15, unit = "C" }))
   end
   for _, cid in ipairs({ "swingV", "swingH", "eco", "boost" }) do
@@ -66,7 +62,7 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.powerSubTopic, topic) then
     local p_raw = util.extract_value(payload, prefs.powerKey)
     if p_raw ~= nil then
-      if is_truthy(p_raw) then
+      if util.is_truthy(p_raw) then
         device:emit_event(capabilities.switch.switch.on())
       else
         device:emit_event(capabilities.switch.switch.off())
@@ -142,7 +138,7 @@ function handler.handle_message(device, topic, payload)
     if util.topic_matches(base, spec.sub, topic) and device.profile.components[comp_id] then
       local raw = util.extract_value(payload, spec.key)
       if raw ~= nil then
-        if is_truthy(raw) then
+        if util.is_truthy(raw) then
           device:emit_component_event(device.profile.components[comp_id], capabilities.switch.switch.on())
         else
           device:emit_component_event(device.profile.components[comp_id], capabilities.switch.switch.off())
@@ -162,8 +158,8 @@ function handler.handle_command(driver, device, command)
   local cap = command.capability
   local cmd = command.command
 
-  local on_val = (prefs.onPayload and prefs.onPayload ~= "") and prefs.onPayload or "ON"
-  local off_val = (prefs.offPayload and prefs.offPayload ~= "") and prefs.offPayload or "OFF"
+  local on_val = not util.is_empty(prefs.onPayload) and prefs.onPayload or "ON"
+  local off_val = not util.is_empty(prefs.offPayload) and prefs.offPayload or "OFF"
 
   if cap == "switch" then
     local val = (cmd == "on") and on_val or off_val

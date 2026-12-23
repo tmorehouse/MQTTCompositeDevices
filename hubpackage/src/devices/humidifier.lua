@@ -1,7 +1,7 @@
 local capabilities = require "st.capabilities"
 local util = require "util"
 
-local mode_cap = capabilities["pizzaabout50657.humidifierMode"]
+local mode_cap = capabilities.mode
 local slider_cap = capabilities["pizzaabout50657.clampedslider"]
 local fan_cap = capabilities["pizzaabout50657.fanspeed"]
 local tank_cap = capabilities["pizzaabout50657.tankEmpty"]
@@ -9,6 +9,9 @@ local status_cap = capabilities["pizzaabout50657.status"]
 local display_cap = capabilities["pizzaabout50657.display"]
 local sound_cap = capabilities["pizzaabout50657.sound"]
 local ambient_cap = capabilities["pizzaabout50657.ambientLight"]
+
+local DEFAULT_MODES = "auto,manual,sleep"
+local DEFAULT_AMBIENT_COLORS = "Off=off,None=none,Red=red,Orange=orange,Yellow=yellow,Green=green,Cyan=cyan,Blue=blue,Purple=purple"
 
 local handler = {}
 
@@ -22,32 +25,18 @@ handler.capabilities = {
   [ambient_cap.ID] = { "setColor" }
 }
 
-local function is_truthy(val)
-  return util.matches_list(val, "on,true,1,yes,active,open,detected,empty,alert,bright,dim")
+local function get_mode_map(prefs)
+  local fallback = not util.is_empty(prefs.supportedModes) and prefs.supportedModes or DEFAULT_MODES
+  return util.resolve_kv_map(prefs, "modePayloadMap", fallback)
 end
-
-local function parse_kv_map(csv)
-  local fwd, rev = {}, {}
-  if not csv or csv == "" then return fwd, rev end
-  for pair in string.gmatch(csv, "[^,]+") do
-    local k, v = pair:match("^%s*([^=]+)%s*=%s*(.-)%s*$")
-    if k and v and k ~= "" and v ~= "" then
-      local kl = k:lower()
-      fwd[kl] = v
-      rev[v:lower()] = kl
-    end
-  end
-  return fwd, rev
-end
-
 
 local function parse_ambient_colors(csv)
   local labels, label_to_val, val_to_label = {}, {}, {}
-  local src = (csv and util.trim(csv) ~= "") and csv or "Off=off,None=none,Red=red,Orange=orange,Yellow=yellow,Green=green,Cyan=cyan,Blue=blue,Purple=purple"
+  local src = not util.is_empty(csv) and csv or DEFAULT_AMBIENT_COLORS
   for item in string.gmatch(src, "[^,]+") do
     local k, v = item:match("^%s*([^=]+)%s*=%s*(.-)%s*$")
     local label, val
-    if k and v and util.trim(k) ~= "" and util.trim(v) ~= "" then
+    if not util.is_empty(k) and not util.is_empty(v) then
       label = util.trim(k)
       val = util.trim(v)
     else
@@ -73,9 +62,7 @@ function handler.init_defaults(device)
   device:emit_event(capabilities.switch.switch.off())
   device:emit_event(capabilities.relativeHumidityMeasurement.humidity(45))
   device:emit_event(capabilities.temperatureMeasurement.temperature({ value = 20, unit = "C" }))
-  device:emit_event(mode_cap.mode("auto"))
   device:emit_event(slider_cap.sliderValue(50))
-  device:emit_event(fan_cap.fanSpeed("low"))
   device:emit_event(tank_cap.tankEmpty("ok"))
   device:emit_event(status_cap.status("Off"))
   device:emit_event(display_cap.switch.on())
@@ -90,6 +77,12 @@ end
 
 function handler.configure_modes(device)
   local prefs = device.preferences or {}
+
+  local _, _, mode_list = get_mode_map(prefs)
+  if #mode_list > 0 then
+    device:emit_event(mode_cap.supportedModes(mode_list, { visibility = { displayed = false } }))
+  end
+
   local raw_fans = prefs.supportedFanSpeeds or "lowest,low,medium,high"
   local fan_list = {}
   local color_labels = parse_ambient_colors(prefs.ambientColors)
@@ -112,7 +105,7 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.powerSubTopic, topic) then
     local p_raw = util.extract_value(payload, prefs.powerKey)
     if p_raw ~= nil then
-      if is_truthy(p_raw) then
+      if util.is_truthy(p_raw) then
         device:emit_event(capabilities.switch.switch.on())
       else
         device:emit_event(capabilities.switch.switch.off())
@@ -123,7 +116,7 @@ function handler.handle_message(device, topic, payload)
   -- 2. Operating State (off, idle, humidifying)
   if util.topic_matches(base, prefs.opStateSubTopic, topic) then
     local os_raw = util.extract_value(payload, prefs.opStateKey)
-    if os_raw ~= nil and os_raw ~= "" then
+    if not util.is_empty(os_raw) then
       local label = os_raw:sub(1, 1):upper() .. os_raw:sub(2):lower()
       device:emit_event(status_cap.status(label))
     end
@@ -133,9 +126,9 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.modeSubTopic, topic) then
     local m_raw = util.extract_value(payload, prefs.modeKey)
     if m_raw ~= nil then
-      local m_norm = util.trim(m_raw):lower()
-      local _, rev = parse_kv_map(prefs.modePayloadMap)
-      local mapped = rev[m_norm] or m_norm
+      local m_trimmed = util.trim(tostring(m_raw))
+      local _, rev = get_mode_map(prefs)
+      local mapped = rev[m_trimmed:lower()] or m_trimmed
       device:emit_event(mode_cap.mode(mapped))
     end
   end
@@ -157,7 +150,7 @@ function handler.handle_message(device, topic, payload)
     local f_raw = util.extract_value(payload, prefs.fanKey)
     if f_raw ~= nil then
       local f_norm = util.trim(tostring(f_raw)):lower()
-      local _, rev = parse_kv_map(prefs.fanPayloadMap)
+      local _, rev = util.parse_kv_map(prefs.fanPayloadMap)
       local mapped = rev[f_norm] or f_norm
       device:emit_event(fan_cap.fanSpeed(mapped))
     end
@@ -186,7 +179,7 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.tankSubTopic, topic) then
     local tk_raw = util.extract_value(payload, prefs.tankKey)
     if tk_raw ~= nil then
-      local state_val = is_truthy(tk_raw) and "alert" or "ok"
+      local state_val = util.is_truthy(tk_raw, "empty,alert") and "alert" or "ok"
       device:emit_event(tank_cap.tankEmpty(state_val))
     end
   end
@@ -195,7 +188,7 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.displaySubTopic, topic) then
     local d_raw = util.extract_value(payload, prefs.displayKey)
     if d_raw ~= nil then
-      if is_truthy(d_raw) then
+      if util.is_truthy(d_raw, "bright,dim") then
         device:emit_event(display_cap.switch.on())
       else
         device:emit_event(display_cap.switch.off())
@@ -207,7 +200,7 @@ function handler.handle_message(device, topic, payload)
   if util.topic_matches(base, prefs.soundSubTopic, topic) then
     local s_raw = util.extract_value(payload, prefs.soundKey)
     if s_raw ~= nil then
-      if is_truthy(s_raw) then
+      if util.is_truthy(s_raw) then
         device:emit_event(sound_cap.switch.on())
       else
         device:emit_event(sound_cap.switch.off())
@@ -218,7 +211,7 @@ function handler.handle_message(device, topic, payload)
   -- 11. Ambient Light
   if util.topic_matches(base, prefs.ambientSubTopic, topic) then
     local a_raw = util.extract_value(payload, prefs.ambientKey)
-    if a_raw ~= nil and util.trim(a_raw) ~= "" then
+    if not util.is_empty(a_raw) then
       local trimmed = util.trim(a_raw)
       local _, _, val_to_label = parse_ambient_colors(prefs.ambientColors)
       local mapped_label = val_to_label[trimmed:lower()] or trimmed
@@ -235,8 +228,8 @@ function handler.handle_command(driver, device, command)
   local cap = command.capability
   local cmd = command.command
 
-  local on_val = (prefs.onPayload and prefs.onPayload ~= "") and prefs.onPayload or "ON"
-  local off_val = (prefs.offPayload and prefs.offPayload ~= "") and prefs.offPayload or "OFF"
+  local on_val = not util.is_empty(prefs.onPayload) and prefs.onPayload or "ON"
+  local off_val = not util.is_empty(prefs.offPayload) and prefs.offPayload or "OFF"
 
   if cap == "switch" then
     local val = (cmd == "on") and on_val or off_val
@@ -268,17 +261,14 @@ function handler.handle_command(driver, device, command)
     local pub = util.resolve_topic(base, prefs.soundPubTopic)
     if pub ~= "" then driver:mqtt_publish(pub, val, false, qos) end
 
-  elseif cap == "pizzaabout50657.humidifierMode" and cmd == "setMode" then
-    local mode = command.args and command.args.value
+  elseif cap == mode_cap.ID and cmd == "setMode" then
+    local mode_val = command.args and command.args.mode
     local pub = util.resolve_topic(base, prefs.modePubTopic)
-    if mode then
-      local key_norm = util.trim(tostring(mode)):lower()
-      device:emit_event(mode_cap.mode(key_norm))
-      if pub ~= "" then
-        local fwd, _ = parse_kv_map(prefs.modePayloadMap)
-        local out_payload = fwd[key_norm] or tostring(mode)
-        driver:mqtt_publish(pub, out_payload, false, qos)
-      end
+    if mode_val ~= nil and pub ~= "" then
+      local mode_str = util.trim(tostring(mode_val))
+      local fwd = get_mode_map(prefs)
+      local out_payload = fwd[mode_str:lower()] or mode_str
+      driver:mqtt_publish(pub, out_payload, false, qos)
     end
 
   elseif cap == "pizzaabout50657.fanspeed" and cmd == "setFanSpeed" then
@@ -286,7 +276,7 @@ function handler.handle_command(driver, device, command)
     local pub = util.resolve_topic(base, prefs.fanPubTopic)
     if speed and pub ~= "" then
       local key_norm = util.trim(tostring(speed)):lower()
-      local fwd, _ = parse_kv_map(prefs.fanPayloadMap)
+      local fwd, _ = util.parse_kv_map(prefs.fanPayloadMap)
       local out_payload = fwd[key_norm] or tostring(speed)
       driver:mqtt_publish(pub, out_payload, false, qos)
     end

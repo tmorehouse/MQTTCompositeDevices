@@ -22,8 +22,7 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com) Edge driver, **MQTTC
   - **Wind Speed:** Automatic `km/h`, `mph`, and `m/s` conversion.
   - **Rain & Precipitation:** Binary rain detection (`Detected` / `Not detected`) paired with independent numeric precipitation accumulation (`mm` or `in` with automatic unit conversion).
   - **Gas Meter:** Configurable scale multipliers (e.g., `0.01` for raw hundredths-of-a-unit meter pulses or `1` for pre-scaled readings) across `m³`, `kWh`, `cf`, `ccf`, `ft³`, `yd³`, `L`, and `gal`.
-  - **Illuminance / Solar Radiation:** Supports direct `lux` readings or automatic `W/m²` to `lux` conversion (`1 W/m² = 120 lux`) for solar irradiance feeds such as Open-Meteo.
-- **Modular Self-Registering Architecture:** Each composite device is self-contained in its own profile (`profiles/*.yml`) and Lua handler (`src/devices/*.lua`), declaring its own supported capabilities and commands automatically.
+  - **Illuminance / Solar Radiation:** Supports direct `lux` readings or automatic `W/m²` to `lux` conversion (`1 W/m² = 120 lux`) for solar irradiance feeds such as [Open-Meteo](https://open-meteo.com/en/docs).
 
 ---
 
@@ -31,16 +30,18 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com) Edge driver, **MQTTC
 
 | Device Type | Profile | Capabilities & Components | Typical Use Cases |
 | :--- | :--- | :--- | :--- |
-| **Security Panel** | `mqtt-security-panel.v1` | Native `securitySystem` (`Arm Stay`, `Arm Away`, optional `Disarm`, `Alarm State`), **Status** (including Exit Delay & command failure feedback), **Bypass Open Zones** (human-confirmed override toggle that auto-clears after sending), **Power Source** (`Mains`/`Battery`), **Battery**, **Tamper Alert**, and configurable **Command Response Topic** handling | Modeled after Qolsys IQ Panels ([`qolsys-controller`](https://github.com/EHylands/QolsysController/)) with out-of-the-box defaults, while remaining system-agnostic and configurable for most MQTT-exposed alarm panels (DSC, Honeywell/Envisalink, custom bridges) |
-| **Motion Multi-Sensor** | `mqtt-motion-multi.v1` | Motion, Temperature, Battery | PowerG sensors (DSC, Visonic, Qolsys), security PIRs, Zigbee/433MHz motion sensors |
-| **Contact / Glass Multi-Sensor** | `mqtt-contact-multi.v1` | Contact (`open`/`closed`), Temperature, Battery | PowerG door/window and glass-break sensors, Zigbee/433MHz contact sensors |
-| **Water / Leak Multi-Sensor** | `mqtt-water-multi.v1` | Water (`wet`/`dry`), Temperature, Battery | PowerG flood/temperature sensors, leak probes, sump sensors |
-| **Smoke Multi-Sensor** | `mqtt-smoke-multi.v1` | Smoke (`detected`/`clear`), Temperature, Battery, plus **Alert Contact** child component | PowerG smoke/heat detectors, Zigbee/433MHz smoke sensors. Voice-assistant routine trigger support |
-| **Dehumidifier** | `mqtt-dehumidifier.v1` | Power, Mode, Target Humidity, Current Humidity, Ambient Temp, Fan Speed, **Bucket Full**, **Clean Filter** | Smart dehumidifiers, ESPHome appliances |
-| **Humidifier** | `mqtt-humidifier.v1` | Power, Mode (`Auto`, `Manual`, `Sleep`), Target Humidity (clamped), Current Humidity, Ambient Temp, Fan Speed (`Lowest`–`Turbo`), **Tank Empty**, **Status**, **Display**, **Sound**, **Ambient Light** (`Label=Value` color presets) | Smart humidifiers, Midea/OEM appliances, ESPHome humidifiers |
+| **[Security Panel](docs/devices/security_panel.md)** | `mqtt-security-panel.v1` | Native `securitySystem` (`Arm Stay`, `Arm Away`, optional `Disarm`, `Alarm State`), **Status** (including Exit Delay & command failure feedback), **Bypass Open Zones** (human-confirmed override toggle that auto-clears after sending), **Power Source** (`Mains`/`Battery`), **Battery**, **Tamper Alert**, and configurable **Command Response Topic** handling | Modeled after Qolsys IQ Panels ([`QolsysController`](https://github.com/EHylands/QolsysController/)) with out-of-the-box defaults, while remaining system-agnostic and configurable for most MQTT-exposed alarm panels (DSC, Honeywell/Envisalink, custom bridges) |
+| **[Contact Sensor](docs/devices/contact.md)** | `mqtt-contact.v1` | Contact (`open`/`closed`), Refresh | Read-only relays, radio-style status indicators, Google Home state exposure |
+| **[Switch](docs/devices/switch.md)** | `mqtt-switch.v1` | Switch (`on`/`off`), Refresh | Multi-value state matching with optional ON/OFF command publishing, Google Home toggles |
+| **[Motion Multi-Sensor](docs/devices/motion_multisensor.md)** | `mqtt-motion-multi.v1` | Motion, Tamper Alert, Temperature, Battery, Refresh | PowerG sensors (DSC, Visonic, Qolsys), security PIRs, Zigbee/433MHz motion sensors |
+| **[Contact / Glass Multi-Sensor](docs/devices/contact_multisensor.md)** | `mqtt-contact-multi.v1` | Contact (`open`/`closed`), Tamper Alert, Temperature, Battery, Refresh | PowerG door/window and glass-break sensors, Zigbee/433MHz contact sensors |
+| **[Water / Leak Multi-Sensor](docs/devices/water_multisensor.md)** | `mqtt-water-multi.v1` | Water (`wet`/`dry`), Tamper Alert, Temperature, Battery, Refresh | PowerG flood/temperature sensors, leak probes, sump sensors |
+| **[Smoke Multi-Sensor](docs/devices/smoke_multisensor.md)** | `mqtt-smoke-multi.v1` | Smoke (`detected`/`clear`), Tamper Alert, Temperature, Battery, Refresh, plus **Alert Contact** child component | PowerG smoke/heat detectors, Zigbee/433MHz smoke sensors; voice-assistant routine trigger support |
+| **[Dehumidifier](docs/devices/dehumidifier.md)** | `mqtt-dehumidifier.v1` | Power, Mode, Target Humidity, Current Humidity, Ambient Temp, Fan Speed, **Bucket Full**, **Clean Filter** | Smart dehumidifiers, Midea/OEM appliances, ESPHome appliances |
+| **[Humidifier](docs/devices/humidifier.md)** | `mqtt-humidifier.v1` | Power, Mode (`Auto`, `Manual`, `Sleep`), Target Humidity (clamped), Current Humidity, Ambient Temp, Fan Speed (`Lowest`–`Turbo`), **Tank Empty**, **Status**, **Display**, **Sound**, **Ambient Light** (`Label=Value` color presets) | Smart humidifiers, Midea/OEM appliances, ESPHome humidifiers |
 | **AC / Heat Pump** | `mqtt-ac-heatpump.v1` | Power, Thermostat Mode, Heating/Cooling Setpoints, Indoor Temp & Humidity, Fan Speed, **Outdoor Temp**, **Vertical/Horizontal Swing**, **Eco**, **Boost** | Mini-splits, central heat pumps |
-| **Weather Station** | `mqtt-weather-station.v1` | **Outdoor** (Temp, Humidity, Wind Speed, Rain Sensor, Rainfall `mm`/`in`, Pressure, Lux, UV, Battery) + **Indoor** (Temp, Humidity) | `rtl_433` weather stations, Open-Meteo / local telemetry rollups |
-| **Gas Meter** | `mqtt-gas-meter.v1` | **Gas Meter** (Absolute Reading in `m³`/`kWh`/`cf`/`ccf`), **This Hour**, **This Day**, **This Month** (`m³`/`ft³`/`yd³`/`L`/`gal`) | `rtl_433` SCM/ERT utility meters, database rollups |
+| **[Weather Station](docs/devices/weather_station.md)** | `mqtt-weather-station.v1` | **Outdoor** (Temp, Humidity, Wind Speed, Rain Sensor, Precipitation `mm`/`in`, Pressure, Lux, UV, Battery) + **Indoor** (Temp, Humidity) | [`rtl_433`](https://github.com/merbanan/rtl_433) weather stations, `http-to-mqtt-poller`, `mqtt-telemetry-logger`, Open-Meteo |
+| **[Gas Meter](docs/devices/gas_meter.md)** | `mqtt-gas-meter.v1` | **Gas Meter** (Absolute Reading in `m³`/`kWh`/`cf`/`ccf`), **This Hour**, **This Day**, **This Month** (`m³`/`ft³`/`yd³`/`L`/`gal`) | [`rtl_433`](https://github.com/merbanan/rtl_433) SCM/ERT utility meters, database rollups |
 | **Clamped Dimmer / Slider** | `mqtt-clamped-dimmer.v1` | Switch, Dimmer Level (`0-100%`) with configurable min/max clamping | Fans, blinds, variable-speed controllers |
 
 ---
@@ -48,7 +49,7 @@ Inspired by Todd Austin's [MQTTDevices](https://github.com) Edge driver, **MQTTC
 ## Installation & Setup
 
 ### 1. Enroll & Install the Driver
-1. Open the **[MQTT Composite Devices Channel Invitation](https://smartthings.com)** and sign in with your Samsung/SmartThings account.
+1. Open the **[MQTT Composite Devices Channel Invitation](https://bestow-regional.api.smartthings.com/invite/RPMxkyAALYjm)** and sign in with your Samsung/SmartThings account.
 2. Select your SmartThings Hub, click **Enroll**, then click **Available Drivers** and install **MQTT Composite Devices V1.0**.
 3. Open the SmartThings mobile app and tap **+ -> Add device -> Scan nearby**.
 4. Open the newly discovered **MQTT Composite Creator** device.
@@ -76,41 +77,22 @@ When linking SmartThings to **Google Home**, Google's cloud-to-cloud integration
 - **Security Panel:** Exposes native `securitySystem` (`Armed Stay`, `Armed Away`, `Disarmed`) to SmartThings Routines and Google Home (with **Disarm** disabled by default unless a Disarm payload is configured in Settings). **Bypass Open Zones**, **Power Source**, **Battery**, **Tamper Alert**, and **Command Response** error reporting are available inside the SmartThings app and SmartThings Routines.
 - **Multi-Sensors (`Motion`, `Contact`, `Water`):** Google Home always displays a **static active/open icon** on the main device tile in the Google Home app. However, **Google Home Household/Personal Routines** and **voice queries** (*"Hey Google, is the front door open?"*) accurately respond to live state changes.
 - **Smoke Multi-Sensor (`Alert Contact`):** Google Home and Alexa block native `smokeDetector` events from triggering routines. This driver mirrors smoke alerts onto a secondary **Alert Contact** component (`open` = smoke detected, `closed` = clear) so you can trigger voice-assistant routines reliably.
-- **Weather Station:** Google Home imports **Outdoor** and **Indoor** temperature and humidity for voice queries, while **Wind Speed**, **Rain Sensor**, **Rainfall**, **Pressure**, **Illuminance**, and **UV Index** remain exclusive to the SmartThings app and SmartThings Routines.
+- **Weather Station:** Google Home imports **Outdoor** and **Indoor** temperature and humidity for voice queries, while **Wind Speed**, **Rain Sensor**, **Precipitation**, **Pressure**, **Illuminance**, and **UV Index** remain exclusive to the SmartThings app and SmartThings Routines.
 - **Wind Speed Units:** SmartThings' standard `windSpeed` capability only supports `m/s` or `mph`. Incoming `km/h`, `mph`, or `m/s` payloads are automatically converted to `m/s` for SmartThings compatibility.
 - **Gas Meter:** SmartThings' Google Home integration does not import `gasMeter` or custom consumption attributes (`This Hour`, `This Day`, `This Month`); use SmartThings Routines and History graphs for utility monitoring and alerts.
 - **Humidifier:** Google Home imports **Power** (`On`/`Off`) and **Ambient Temperature** (`°C`/`°F`), while **Target Humidity**, **Current Humidity**, **Mode**, **Fan Speed**, **Tank Empty**, **Display**, **Sound**, and **Ambient Light** remain exclusive to the SmartThings app and SmartThings Routines.
 
 ---
 
-## Repository Structure
+## Companion Projects & Telemetry Sources
 
-```text
-hubpackage/
-├── config.yml       # Driver metadata and permissions
-├── capabilities/    # Custom capability, presentation & translation JSON definitions
-├── profiles/        # SmartThings Edge device profile YAML files
-└── src/
-    ├── init.lua     # MQTT client lifecycle, topic routing, and device creation
-    ├── util.lua     # Topic resolution, JSON dot-path parser, unit converters
-    └── devices/     # Modular per-device handlers
-        ├── ac_heatpump.lua
-        ├── clamped_dimmer.lua
-        ├── dehumidifier.lua
-        ├── gas_meter.lua
-        ├── humidifier.lua
-        ├── multisensor.lua
-        ├── security_panel.lua
-        └── weather_station.lua
-```
-
-## Companion Projects
-
-Looking to feed local appliance telemetry into **MQTTCompositeDevices**? Check out the following companion project on GitHub (`tmorehouse`):
+Looking to feed local appliance or sensor telemetry into **MQTTCompositeDevices**? Check out these companion tools:
 
 - **[midea-mqtt-bridge](https://github.com/tmorehouse/midea-mqtt-bridge):** A lightweight, modular Python daemon that bridges Midea (and Midea OEM brands such as MrCool, Danby, Frigidaire, Toshiba, Comfee, and Carrier) local LAN appliances to an MQTT broker.
-- **[http-to-mqtt-poller](https://github.com/tmorehouse/http-to-mqtt-poller):** A lightweight Python tool that polls JSON endpoints and publishes the exact responses to MQTT
+- **[http-to-mqtt-poller](https://github.com/tmorehouse/http-to-mqtt-poller):** A lightweight Python tool that polls JSON endpoints and publishes the exact responses to MQTT.
 - **[mqtt-telemetry-logger](https://github.com/tmorehouse/mqtt-telemetry-logger):** An MQTT-to-SQLite telemetry ingestion, rollup aggregation, MQTT summary publishing, and Google Sheets export pipeline designed for Linux / Raspberry Pi hosts.
+- **[rtl_433](https://github.com/merbanan/rtl_433):** Software-defined radio decoder for 433/915 MHz weather stations and utility meters.
+- **[QolsysController](https://github.com/EHylands/QolsysController/):** MQTT bridge for Qolsys IQ security panels and zones.
 
 ## Credits & License
 

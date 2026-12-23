@@ -4,6 +4,8 @@ components:
     capabilities:
       - id: contactSensor
         version: 1
+      - id: tamperAlert
+        version: 1
       - id: temperatureMeasurement
         version: 1
       - id: battery
@@ -53,6 +55,30 @@ preferences:
     definition:
       stringType: text
       default: "closed,clear,normal,OFF,0,false"
+  - title: "Tamper Subscribe Topic"
+    name: tamperSubTopic
+    description: "Subtopic or //full/topic (leave blank if unsupported)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - title: "Tamper JSON Key"
+    name: tamperKey
+    description: "JSON key for tamper state (leave blank if plain value)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "state.status"
+  - title: "Tamper Active Values"
+    name: tamperActiveValues
+    description: "Comma-separated values for tamper detected (any other value clears)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "tampered,tamper"
   - title: "Temperature Subscribe Topic"
     name: tempSubTopic
     description: "Subtopic or //full/topic (leave blank if unsupported)"
@@ -68,7 +94,7 @@ preferences:
     preferenceType: string
     definition:
       stringType: text
-      default: ""
+      default: "attributes.powerg_temperature"
   - title: "Temperature Unit"
     name: tempUnit
     description: "Unit reported in MQTT payload"
@@ -89,9 +115,25 @@ preferences:
       default: ""
   - title: "Battery JSON Key"
     name: batteryKey
-    description: "JSON key (leave blank if plain value)"
+    description: "JSON key for battery level (numeric 0-100) or battery low flag (leave blank if plain value)"
     required: false
     preferenceType: string
     definition:
       stringType: text
-      default: ""
+      default: "state.battery_low"
+  - title: "Battery Low Values"
+    name: batteryLowValues
+    description: "Comma-separated MQTT values indicating low battery (when not numeric)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "true,on,low,alert"
+  - title: "Battery OK Values"
+    name: batteryOkValues
+    description: "Comma-separated MQTT values for OK/Normal battery"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: "false,off"
